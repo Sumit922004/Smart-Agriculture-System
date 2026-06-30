@@ -1,0 +1,449 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - AgriSmart AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+{% endblock %}
+
+{% block content %}
+<!-- Header Row -->
+<div class="header-card d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+        <h1 class="h3 fw-bold text-success mb-1">Hello, {{ current_user }}!</h1>
+        <p class="text-muted mb-0">Welcome to your Smart Agriculture control center. Here are your latest predictions and analytical summaries.</p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div class="text-end d-none d-sm-block">
+            <span class="d-block text-secondary small">Current Date</span>
+            <span class="fw-semibold">{{ weather.city }}, India</span>
+        </div>
+        <div class="bg-success text-white rounded-3 px-3 py-2 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-cloud-sun fs-4"></i>
+            <div>
+                <span class="d-block fw-bold fs-5 mb-0" style="line-height: 1;">{{ weather.temp }}°C</span>
+                <small class="text-white-50" style="font-size: 0.75rem;">{{ weather.description }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Unified Farm Health, Risk & Alerts Panel -->
+<div class="row g-4 mb-4">
+    <!-- Farm Health Score Progress Ring -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm p-4 h-100 text-center bg-white" style="border-radius: var(--border-radius);">
+            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-heart-pulse me-1"></i> Unified Farm Health</h5>
+            <div class="d-flex flex-column align-items-center justify-content-center my-3 position-relative">
+                <!-- Circular Progress Ring SVG -->
+                <svg width="150" height="150" viewBox="0 0 150 150" style="transform: rotate(-90deg);">
+                    <circle cx="75" cy="75" r="60" stroke="#f1f8e9" stroke-width="12" fill="transparent" />
+                    <circle cx="75" cy="75" r="60" stroke="{% if health_score >= 75 %}#2e7d32{% elif health_score >= 50 %}#ffc107{% else %}#d32f2f{% endif %}" 
+                            stroke-width="12" fill="transparent" 
+                            stroke-dasharray="377" 
+                            stroke-dashoffset="{{ 377 - (377 * health_score) / 100 }}" 
+                            stroke-linecap="round"
+                            style="transition: stroke-dashoffset 1s ease-out;" />
+                </svg>
+                <div class="position-absolute d-flex flex-column align-items-center justify-content-center" style="top: 0; left: 0; width: 100%; height: 150px;">
+                    <span class="fs-1 fw-extrabold text-dark mb-0">{{ health_score }}</span>
+                    <small class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem;">Health Index</small>
+                </div>
+            </div>
+            <p class="small text-muted mb-0 mt-2">
+                {% if health_score >= 75 %}
+                <strong>Excellent rating!</strong> Soil nutrition, climate parameters, and pest threats are highly optimized.
+                {% elif health_score >= 50 %}
+                <strong>Moderate rating.</strong> Mild environmental stress or soil nutrient deficiency is affecting crop development.
+                {% else %}
+                <strong>Critical rating.</strong> Active risk thresholds triggered. Inspect alerts and apply agronomic mitigations.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Risk Prediction Engine -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: var(--border-radius);">
+            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-shield-halved me-1"></i> Risk Engine Analytics</h5>
+            <div class="row g-2">
+                <!-- Crop Failure -->
+                <div class="col-6">
+                    <div class="p-2 border rounded bg-light h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold text-secondary">Crop Failure</span>
+                            <span class="badge {% if risks.crop_failure.level == 'Low' %}bg-success{% elif risks.crop_failure.level == 'Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ risks.crop_failure.level }}</span>
+                        </div>
+                        <p class="small mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.2;">{{ risks.crop_failure.mitigation }}</p>
+                    </div>
+                </div>
+                <!-- Pathogen/Disease -->
+                <div class="col-6">
+                    <div class="p-2 border rounded bg-light h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold text-secondary">Disease Risk</span>
+                            <span class="badge {% if risks.disease.level == 'Low' %}bg-success{% elif risks.disease.level == 'Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ risks.disease.level }}</span>
+                        </div>
+                        <p class="small mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.2;">{{ risks.disease.mitigation }}</p>
+                    </div>
+                </div>
+                <!-- Weather Hazards -->
+                <div class="col-6">
+                    <div class="p-2 border rounded bg-light h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold text-secondary">Weather Risk</span>
+                            <span class="badge {% if risks.weather.level == 'Low' %}bg-success{% elif risks.weather.level == 'Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ risks.weather.level }}</span>
+                        </div>
+                        <p class="small mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.2;">{{ risks.weather.mitigation }}</p>
+                    </div>
+                </div>
+                <!-- Market Arbitrage -->
+                <div class="col-6">
+                    <div class="p-2 border rounded bg-light h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold text-secondary">Market Risk</span>
+                            <span class="badge {% if risks.market.level == 'Low' %}bg-success{% elif risks.market.level == 'Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ risks.market.level }}</span>
+                        </div>
+                        <p class="small mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.2;">{{ risks.market.mitigation }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Alerts List -->
+    <div class="col-lg-3">
+        <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: var(--border-radius); overflow-y: auto; max-height: 300px;">
+            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-bell me-1"></i> Active Alerts</h5>
+            {% if alerts %}
+            <div class="d-flex flex-column gap-2">
+                {% for alert in alerts %}
+                <div class="alert {% if alert.type == 'danger' %}alert-danger{% else %}alert-warning{% endif %} border-0 p-2.5 mb-0 rounded-3" style="font-size: 0.8rem; line-height: 1.3;">
+                    <span class="d-block fw-bold mb-0.5"><i class="fa-solid {% if alert.type == 'danger' %}fa-triangle-exclamation{% else %}fa-circle-exclamation{% endif %} me-1"></i> {{ alert.category }}</span>
+                    <span class="text-secondary">{{ alert.message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="fa-regular fa-bell-slash fs-2 mb-2 text-success opacity-50"></i>
+                <p class="small mb-0">All environmental and soil parameters are stable. No active alerts.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modules Quick Actions Grid -->
+<h4 class="fw-bold mb-3 text-secondary">Quick Actions</h4>
+<div class="row g-4 mb-5">
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-seedling"></i></div>
+                <h5 class="fw-bold">Crop Recommendation</h5>
+                <p class="text-muted small">Find the top 3 recommended crops for your soil parameters (NPK, pH) & local weather.</p>
+            </div>
+            <a href="{{ url_for('crop_recommendation') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+    
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-flask"></i></div>
+                <h5 class="fw-bold">Fertilizer Guide</h5>
+                <p class="text-muted small">Calculate NPK deficits and recommend precise fertilizers to correct deficiencies.</p>
+            </div>
+            <a href="{{ url_for('fertilizer_recommendation') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+    
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-eye-dropper"></i></div>
+                <h5 class="fw-bold">Disease Predictor</h5>
+                <p class="text-muted small">Upload photos of crop leaves. We diagnose diseases and generate treatment remedies.</p>
+            </div>
+            <a href="{{ url_for('disease_prediction') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+    
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-wheat-awn"></i></div>
+                <h5 class="fw-bold">Yield Forecasting</h5>
+                <p class="text-muted small">Predict expected crop harvest volume (tons per hectare) based on soil and acreage.</p>
+            </div>
+            <a href="{{ url_for('yield_prediction') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+    
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                <h5 class="fw-bold">Market Price Predictor</h5>
+                <p class="text-muted small">Forecast future crop rates per quintal (100kg) using regional regression models.</p>
+            </div>
+            <a href="{{ url_for('price_prediction') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+    
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-robot"></i></div>
+                <h5 class="fw-bold">AI Farming Assistant</h5>
+                <p class="text-muted small">Chat with our agricultural bot for pest guidance, irrigation tips, and soil tuning.</p>
+            </div>
+            <a href="{{ url_for('chatbot') }}" class="btn btn-sm btn-success mt-2">Chat Now <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+</div>
+
+<!-- Disease Outbreak Map Card -->
+<h4 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-map-location-dot me-1 text-success"></i> Community Disease Outbreak Heatmap</h4>
+<div class="card border-0 shadow-sm p-4 mb-5" style="border-radius: var(--border-radius);">
+    <p class="text-muted small mb-3">Below is a live collaborative map displaying recent crop leaf fungal infection and pathogen outbreaks flagged by system users.</p>
+    <div id="disease-map" style="height: 350px; border-radius: 12px; border: 1px solid #ced4da;"></div>
+</div>
+
+<!-- Charts Row -->
+<h4 class="fw-bold mb-3 text-secondary">Analytics Dashboard</h4>
+<div class="row g-4 mb-5">
+    <!-- Module Usage Doughnut -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <h5 class="fw-bold text-success mb-3">Model Usage Stats</h5>
+            <div style="position: relative; height: 260px;">
+                <canvas id="moduleUsageChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Disease occurrences Bar -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <h5 class="fw-bold text-success mb-3">Diagnosed Crop Diseases</h5>
+            <div style="position: relative; height: 260px;">
+                <canvas id="diseaseChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Yield trend Bar -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <h5 class="fw-bold text-success mb-3">Recent Yield Projections</h5>
+            <div style="position: relative; height: 260px;">
+                <canvas id="yieldChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent History Logs -->
+<div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--border-radius);">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-success mb-0">Recent Prediction Events</h5>
+        <a href="{{ url_for('history') }}" class="text-success text-decoration-none fw-bold small">View All Logs <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="text-secondary small">Category</th>
+                    <th class="text-secondary small">Timestamp</th>
+                    <th class="text-secondary small">Primary Inputs</th>
+                    <th class="text-secondary small">Main Prediction Result</th>
+                    <th class="text-secondary text-end small">Report</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in history %}
+                <tr>
+                    <td>
+                        <span class="badge rounded-pill {% if log.module_name == 'Crop Recommendation' %}bg-success{% elif log.module_name == 'Fertilizer Recommendation' %}bg-info text-dark{% elif log.module_name == 'Disease Prediction' %}bg-danger{% elif log.module_name == 'Yield Prediction' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                            {{ log.module_name }}
+                        </span>
+                    </td>
+                    <td><small class="text-muted">{{ log.created_at }}</small></td>
+                    <td>
+                        <small class="text-secondary">
+                            {% if log.module_name == 'Crop Recommendation' %}
+                                N: {{ log.inputs.N }}, P: {{ log.inputs.P }}, K: {{ log.inputs.K }}
+                            {% elif log.module_name == 'Fertilizer Recommendation' %}
+                                Crop: {{ log.inputs.crop }}, NPK: {{ log.inputs.N }}/{{ log.inputs.P }}/{{ log.inputs.K }}
+                            {% elif log.module_name == 'Yield Prediction' %}
+                                Crop: {{ log.inputs.crop }}, Area: {{ log.inputs.area }} ha
+                            {% elif log.module_name == 'Price Prediction' %}
+                                Crop: {{ log.inputs.crop }}, Date: {{ log.inputs.month }}/{{ log.inputs.year }}
+                            {% elif log.module_name == 'Disease Prediction' %}
+                                Image: {{ log.inputs.image_file }}
+                            {% endif %}
+                        </small>
+                    </td>
+                    <td>
+                        <strong class="text-dark">
+                            {% if log.module_name == 'Crop Recommendation' %}
+                                {{ log.outputs.recommendations[0].crop }} ({{ (log.outputs.recommendations[0].confidence * 100)|round(1) }}%)
+                            {% elif log.module_name == 'Fertilizer Recommendation' %}
+                                {{ log.outputs.fertilizer }}
+                            {% elif log.module_name == 'Yield Prediction' %}
+                                {{ log.outputs.yield_per_hectare }} tons/ha (Total: {{ log.outputs.total_yield }} t)
+                            {% elif log.module_name == 'Price Prediction' %}
+                                ₹{{ log.outputs.predicted_price }} / quintal
+                            {% elif log.module_name == 'Disease Prediction' %}
+                                {{ log.outputs.disease }} ({{ log.outputs.confidence }}%)
+                            {% endif %}
+                        </strong>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('download_report', prediction_id=log.id) }}" class="btn btn-sm btn-outline-success">
+                            <i class="fa-solid fa-file-pdf me-1"></i> PDF
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-folder-open fs-2 d-block mb-2 text-black-50"></i>
+                        No prediction runs recorded yet. Get started by selecting a module from the quick actions above!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Disease Heatmap Map Initialization
+    document.addEventListener("DOMContentLoaded", function() {
+        const defaultLat = 20.5937;
+        const defaultLng = 78.9629;
+        const diseaseMap = L.map('disease-map').setView([defaultLat, defaultLng], 5);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(diseaseMap);
+        
+        // Fetch outbreak markers from API
+        fetch('/api/disease-heatmap')
+            .then(res => res.json())
+            .then(data => {
+                data.forEach(item => {
+                    const statusClass = item.status === 'Healthy' ? 'text-success' : 'text-danger';
+                    const popupContent = `
+                        <div style="font-family: Outfit, sans-serif; min-width: 150px;">
+                            <h6 class="fw-bold text-success mb-1">${item.disease}</h6>
+                            <small class="d-block text-muted mb-1"><b>Logged:</b> ${item.created_at}</small>
+                            <small class="d-block mb-1"><b>Status:</b> <span class="${statusClass} fw-bold">${item.status}</span></small>
+                            <small class="d-block"><b>Confidence:</b> ${item.confidence}%</small>
+                        </div>
+                    `;
+                    L.marker([item.lat, item.lng]).addTo(diseaseMap).bindPopup(popupContent);
+                });
+            })
+            .catch(err => console.error("Error fetching disease heatmap:", err));
+    });
+
+    // 1. Module Usage Stats Chart
+    const usageLabels = {{ stats.module_counts.keys()|list|tojson }};
+    const usageValues = {{ stats.module_counts.values()|list|tojson }};
+    
+    if (usageLabels.length > 0) {
+        new Chart(document.getElementById('moduleUsageChart'), {
+            type: 'doughnut',
+            data: {
+                labels: usageLabels,
+                datasets: [{
+                    data: usageValues,
+                    backgroundColor: ['#2e7d32', '#42a5f5', '#ef5350', '#ffca28', '#ab47bc'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12 } }
+                }
+            }
+        });
+    } else {
+        renderPlaceholderChart('moduleUsageChart', 'No usage stats available');
+    }
+    
+    // 2. Leaf Disease Stats Chart
+    const diseaseLabels = {{ stats.disease_counts.keys()|list|tojson }};
+    const diseaseValues = {{ stats.disease_counts.values()|list|tojson }};
+    
+    if (diseaseLabels.length > 0) {
+        new Chart(document.getElementById('diseaseChart'), {
+            type: 'bar',
+            data: {
+                labels: diseaseLabels,
+                datasets: [{
+                    label: 'Detections',
+                    data: diseaseValues,
+                    backgroundColor: '#e57373',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    } else {
+        renderPlaceholderChart('diseaseChart', 'No disease scan data recorded');
+    }
+    
+    // 3. Yield Trends Chart
+    const yieldTrends = {{ stats.yield_trends|tojson }};
+    if (yieldTrends.length > 0) {
+        const yieldLabels = yieldTrends.map(x => x.crop);
+        const yieldValues = yieldTrends.map(x => x.yield_per_hectare);
+        
+        new Chart(document.getElementById('yieldChart'), {
+            type: 'bar',
+            data: {
+                labels: yieldLabels,
+                datasets: [{
+                    label: 'Yield (tons/ha)',
+                    data: yieldValues,
+                    backgroundColor: '#ffca28',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    } else {
+        renderPlaceholderChart('yieldChart', 'No yield prediction logs available');
+    }
+    
+    function renderPlaceholderChart(canvasId, text) {
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        ctx.fillStyle = '#90a4ae';
+        ctx.font = '14px Outfit';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, ctx.canvas.width / 2, ctx.canvas.height / 2);
+    }
+</script>
+{% endblock %}

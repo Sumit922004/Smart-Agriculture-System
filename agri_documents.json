@@ -1,0 +1,32 @@
+[
+    {
+        "title": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+        "content": "PM-KISAN is a central sector government scheme that provides financial support to all landholding farmer families across the country. Under this scheme, an income support of Rs. 6,000 per year is provided in three equal installments of Rs. 2,000 each, directly into the bank accounts of the farmers. It helps farmers purchase agricultural inputs like seeds, fertilizers, and equipment.",
+        "keywords": ["pmkisan", "pm-kisan", "pm kisan", "subsidy", "financial support", "money", "scheme", "government assistance", "6000", "instalment"]
+    },
+    {
+        "title": "PM-KUSUM (Pradhan Mantri Kisan Urja Suraksha evam Utthaan Mahabhiyan)",
+        "content": "PM-KUSUM is a government scheme aimed at providing clean energy to farmers. It offers up to 60% subsidy for installing standalone solar agriculture pumps. The cost is shared between the Central Government (30%), State Government (30%), and the farmer (40%, with bank loans covering up to 30%). It helps farmers reduce electricity bills and irrigate crops during daylight hours.",
+        "keywords": ["kusum", "solar pump", "solar", "pump subsidy", "clean energy", "electricity", "irrigation pump", "60%"]
+    },
+    {
+        "title": "Pradhan Mantri Fasal Bima Yojana (PMFBY) - Crop Insurance",
+        "content": "PMFBY is the national crop insurance scheme providing financial protection against crop loss due to non-preventable natural risks like drought, flood, pests, and landslides. Farmers pay a very low premium: 2% of sum insured for Kharif crops, 1.5% for Rabi crops, and 5% for commercial/horticultural crops. The remaining premium is shared equally by the central and state governments.",
+        "keywords": ["insurance", "crop insurance", "bima", "fasal bima", "loss", "compensation", "natural disaster", "drought", "flood", "premium"]
+    },
+    {
+        "title": "Per Drop More Crop (Micro-Irrigation Scheme)",
+        "content": "Per Drop More Crop is a key program under PMKSY focusing on water-use efficiency through micro-irrigation technologies like drip and sprinkler irrigation systems. The government provides financial assistance/subsidies ranging from 45% to 55% of the system cost to small and marginal farmers to adopt drip irrigation, which reduces water waste and increases crop yields.",
+        "keywords": ["drip", "sprinkler", "drip irrigation", "water subsidy", "micro-irrigation", "irrigation system", "water saving", "efficiency"]
+    },
+    {
+        "title": "Soil Health Card Scheme",
+        "content": "The Soil Health Card Scheme is a government program where soil samples are collected and tested in labs for NPK, sulfur, zinc, iron, copper, manganese, boron, pH, electrical conductivity, and organic carbon. Farmers are issued a Soil Health Card once every 2 years, containing recommendations for corrective fertilizers and soil amendments to restore soil balance and maximize crop output.",
+        "keywords": ["soil health card", "shc", "soil test", "testing lab", "macro nutrients", "micro nutrients", "fertilizer recommendations"]
+    },
+    {
+        "title": "Paramparagat Krishi Vikas Yojana (PKVY) - Organic Farming",
+        "content": "PKVY promotes organic farming through a cluster-based approach. Farmers forming clusters of 50 acres are provided financial assistance of Rs. 50,000 per hectare over 3 years. Of this, 62% (Rs. 31,000) is given directly as incentives for organic inputs like bio-fertilizers, vermicompost, and organic seeds. It helps restore soil organic matter and command premium prices in organic markets.",
+        "keywords": ["organic farming", "organic subsidy", "vermicompost", "bio-fertilizer", "pkvy", "composting", "cluster"]
+    }
+]

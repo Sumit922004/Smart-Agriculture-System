@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Fertilizer Recommendation - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Input Form Card -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4 h-100">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-flask text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Fertilizer Recommendation</h4>
+            </div>
+            <p class="text-muted small">Select your target crop and soil type, then enter current NPK measurements to calculate nutrient deficits.</p>
+            
+            <form action="{{ url_for('fertilizer_recommendation') }}" method="POST" class="mt-2">
+                <!-- Crop selection -->
+                <div class="mb-3">
+                    <label for="crop" class="form-label small fw-semibold">Target Crop</label>
+                    <select class="form-select bg-light" id="crop" name="crop" required>
+                        <option value="" disabled {% if not inputs %}selected{% endif %}>Select Crop</option>
+                        {% for c in crops %}
+                        <option value="{{ c }}" {% if inputs and inputs.crop.lower() == c.lower() %}selected{% endif %}>{{ c.capitalize() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Soil type selection -->
+                <div class="mb-3">
+                    <label for="soil_type" class="form-label small fw-semibold">Soil Classification</label>
+                    <select class="form-select bg-light" id="soil_type" name="soil_type" required>
+                        <option value="" disabled {% if not inputs %}selected{% endif %}>Select Soil Type</option>
+                        {% for s in ['Sandy', 'Loamy', 'Clay', 'Red', 'Black'] %}
+                        <option value="{{ s }}" {% if inputs and inputs.soil_type.lower() == s.lower() %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- NPK Inputs -->
+                <h6 class="fw-bold text-success mb-3 mt-4">Current Soil Nutrients (mg/kg)</h6>
+                <div class="row">
+                    <div class="col-sm-4 mb-3">
+                        <label for="nitrogen" class="form-label small fw-semibold">Nitrogen (N)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="200" class="form-control pe-5" id="nitrogen" name="nitrogen" value="{{ inputs.N if inputs else 25 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('nitrogen')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-sm-4 mb-3">
+                        <label for="phosphorus" class="form-label small fw-semibold">Phosphorus (P)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="200" class="form-control pe-5" id="phosphorus" name="phosphorus" value="{{ inputs.P if inputs else 55 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('phosphorus')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-sm-4 mb-4">
+                        <label for="potassium" class="form-label small fw-semibold">Potassium (K)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="300" class="form-control pe-5" id="potassium" name="potassium" value="{{ inputs.K if inputs else 45 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('potassium')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2.5">
+                    Analyze Soil Nutrients <i class="fa-solid fa-calculator ms-1"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Output Card -->
+    <div class="col-lg-7">
+        {% if result %}
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-success mb-0">Analysis & Recommendation</h4>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakFertilizer()"><i class="fa-solid fa-volume-high me-1"></i> Speak Report</button>
+            </div>
+            
+            <!-- Recommended Fertilizer Primary Card -->
+            <div class="card border-0 bg-success text-white p-4 mb-4 text-center shadow-sm" style="border-radius: var(--border-radius); background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;">
+                <span class="d-block text-white-50 small text-uppercase fw-bold tracking-wider mb-1">Recommended Soil Supplement</span>
+                <h1 class="display-4 fw-extrabold mb-2" style="font-weight: 800;">{{ result.fertilizer }}</h1>
+                <div class="badge bg-white text-success px-3 py-1.5 fw-bold rounded-pill">
+                    Focus: {{ result.nutrient_focus }}
+                </div>
+            </div>
+            
+            <!-- Detailed Description & Reason -->
+            <div class="mb-4">
+                <h5 class="fw-bold text-secondary mb-2">Supplement Profile</h5>
+                <p class="text-dark">{{ result.description }}</p>
+                
+                <div class="alert alert-success border-0 bg-light p-3" style="border-left: 4px solid var(--primary-color) !important;">
+                    <h6 class="fw-bold text-success"><i class="fa-solid fa-circle-check me-1"></i> Why this is suitable:</h6>
+                    <p class="mb-0 small text-dark">{{ result.reason }}</p>
+                </div>
+            </div>
+            
+            <!-- Soil Deficits Explainable AI -->
+            <div>
+                <h5 class="fw-bold text-secondary mb-3">Soil Deficit Analysis (XAI)</h5>
+                <p class="text-muted small">Comparing current levels with ideal NPK ranges for <strong>{{ inputs.crop.capitalize() }}</strong>:</p>
+                
+                <ul class="list-group list-group-flush">
+                    {% for def in result.deficits %}
+                    <li class="list-group-item list-group-item-xai p-3 d-flex align-items-center justify-content-between 
+                        {% if 'optimal' in def %}optimal{% elif 'deficient' in def %}deficient{% else %}surplus{% endif %}">
+                        <span class="text-dark">{{ def|safe }}</span>
+                        <span>
+                            {% if 'optimal' in def %}
+                            <span class="badge xai-badge-optimal rounded-pill px-2.5 py-1">Optimal</span>
+                            {% elif 'deficient' in def %}
+                            <span class="badge xai-badge-deficient rounded-pill px-2.5 py-1">Deficit</span>
+                            {% else %}
+                            <span class="badge xai-badge-surplus rounded-pill px-2.5 py-1">Surplus</span>
+                            {% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <!-- Application Specs -->
+            <div class="row g-3 mb-4 mt-2">
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-weight-scale me-1"></i> Required Quantity</h6>
+                        <p class="small mb-0 text-dark fw-bold">{{ result.quantity }}</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-indian-rupee-sign me-1"></i> Cost Estimate</h6>
+                        <p class="small mb-0 text-dark fw-bold">{{ result.cost_estimate }}</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-spray-can-sparkles me-1"></i> Application Method</h6>
+                        <p class="small mb-0 text-muted" style="font-size: 0.75rem;">{{ result.method }}</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-calendar-days me-1"></i> Application Schedule</h6>
+                        <p class="small mb-0 text-muted" style="font-size: 0.75rem;">{{ result.schedule }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
+             style="border-radius: var(--border-radius); min-height: 400px; background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mb-3" style="width: 70px; height: 70px; font-size: 2.2rem; background: rgba(46, 125, 50, 0.1);">
+                <i class="fa-solid fa-flask-vial text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success">Awaiting Soil Profile</h4>
+            <p class="text-muted text-center" style="max-width: 400px;">
+                Select your crop, soil classification, and enter chemical metrics on the left to compute NPK deficiencies.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function speakFertilizer() {
+        const fert = "{{ result.fertilizer if result else '' }}";
+        const focus = "{{ result.nutrient_focus if result else '' }}";
+        const quantity = "{{ result.quantity if result else '' }}";
+        const cost = "{{ result.cost_estimate if result else '' }}";
+        const method = "{{ result.method if result else '' }}";
+        const schedule = "{{ result.schedule if result else '' }}";
+        
+        let text = `Recommended supplement is ${fert} with focus on ${focus}. Required quantity is ${quantity} with an estimated cost of ${cost}. Application method is ${method}, schedule is ${schedule}.`;
+        
+        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
+        let audio = new Audio(audioUrl);
+        audio.play();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+
+{% block title %}Price Prediction - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Input Form Card -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4 h-100">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-arrow-trend-up text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Price Forecasting</h4>
+            </div>
+            <p class="text-muted small">Forecast crop price indices per quintal (100 kg) for future crop seasons. Select a crop and target date below.</p>
+            
+            <form action="{{ url_for('price_prediction') }}" method="POST" class="mt-2">
+                <!-- Crop selection -->
+                <div class="mb-3">
+                    <label for="crop" class="form-label small fw-semibold">Crop Type</label>
+                    <select class="form-select bg-light" id="crop" name="crop" required>
+                        <option value="" disabled {% if not inputs %}selected{% endif %}>Select Crop</option>
+                        {% for c in crops %}
+                        <option value="{{ c }}" {% if inputs and inputs.crop.lower() == c.lower() %}selected{% endif %}>{{ c.capitalize() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Target Month selection -->
+                <div class="mb-3">
+                    <label for="month" class="form-label small fw-semibold">Target Month</label>
+                    <select class="form-select bg-light" id="month" name="month" required>
+                        <option value="" disabled {% if not inputs %}selected{% endif %}>Select Month</option>
+                        {% set months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
+                        {% for m_num in range(1, 13) %}
+                        {% set m_name = months[m_num - 1] %}
+                        <option value="{{ m_num }}" {% if inputs and inputs.month == m_num %}selected{% endif %}>{{ m_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Target Year selection -->
+                <div class="mb-4">
+                    <label for="year" class="form-label small fw-semibold">Target Year</label>
+                    <select class="form-select bg-light" id="year" name="year" required>
+                        <option value="" disabled {% if not inputs %}selected{% endif %}>Select Year</option>
+                        {% for y in range(2026, 2030) %}
+                        <option value="{{ y }}" {% if inputs and inputs.year == y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Logistics Inputs -->
+                <h6 class="fw-bold text-success mb-3 mt-3">Logistics Options (Arbitrage Calculator)</h6>
+                
+                <div class="mb-3">
+                    <label for="quantity" class="form-label small fw-semibold">Load Quantity (Quintals)</label>
+                    <input type="number" step="any" min="1" max="1000" class="form-control bg-light" id="quantity" name="quantity" value="{{ inputs.quantity if inputs and 'quantity' in inputs else 50 }}" required>
+                </div>
+                
+                <div class="row">
+                    <div class="col-6 mb-4">
+                        <label for="fuel_price" class="form-label small fw-semibold">Fuel Price (₹/Liter)</label>
+                        <input type="number" step="any" min="50" max="200" class="form-control bg-light" id="fuel_price" name="fuel_price" value="{{ inputs.fuel_price if inputs and 'fuel_price' in inputs else 95 }}" required>
+                    </div>
+                    <div class="col-6 mb-4">
+                        <label for="mileage" class="form-label small fw-semibold">Truck Mileage (km/L)</label>
+                        <input type="number" step="any" min="1" max="25" class="form-control bg-light" id="mileage" name="mileage" value="{{ inputs.mileage if inputs and 'mileage' in inputs else 4 }}" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2.5">
+                    Generate Price Forecast <i class="fa-solid fa-chart-line ms-1"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Output Card (Predictions & Seasonal charts) -->
+    <div class="col-lg-7">
+        {% if result %}
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-success mb-0">Forecast Output</h4>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakPriceForecast()"><i class="fa-solid fa-volume-high me-1"></i> Speak Report</button>
+            </div>
+            
+            <!-- Predicted price card -->
+            <div class="card border-0 bg-success text-white p-4 mb-4 text-center shadow-sm" style="border-radius: var(--border-radius); background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;">
+                <span class="d-block text-white-50 small text-uppercase fw-bold tracking-wider mb-1">Estimated Market Rate</span>
+                <h1 class="display-4 fw-extrabold mb-1" style="font-weight: 800;">₹{{ result.predicted_price }}</h1>
+                <small class="fw-semibold">Per Quintal (100 kg)</small>
+                <div class="mt-2 text-white-50 small">
+                    Target Window: {{ result.month_name }} {{ result.year }}
+                </div>
+            </div>
+            
+            <!-- Trends chart -->
+            <div>
+                <h5 class="fw-bold text-secondary mb-3">12-Month Price Wave (INR/Quintal)</h5>
+                <p class="small text-muted mb-3">This wave plots historical pricing indices for <strong>{{ result.crop_title }}</strong> alongside the forecasted pricing curve:</p>
+                
+                <div style="position: relative; height: 250px;" class="bg-light p-2 rounded">
+                    <canvas id="priceTrendLineChart"></canvas>
+                </div>
+                
+                <div class="alert alert-info border-0 p-3 mt-3 mb-0 small text-dark d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-info"></i>
+                    <div>
+                        <strong>Market Dynamics Note:</strong> Crop pricing follows seasonal oscillations, inflating during crop-planting windows and deflating immediately post-harvest due to supply surges.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mandi Arbitrage Table -->
+            <div class="mt-4">
+                <h5 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-truck-ramp-box text-success me-1"></i> APMC Mandi Logistics Arbitrage</h5>
+                <p class="small text-muted mb-3">Factor round-trip fuel costs to identify the most lucrative selling venue for your <strong>{{ inputs.quantity if inputs else 50 }} Quintals</strong> load:</p>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle small mb-0">
+                        <thead class="table-success">
+                            <tr>
+                                <th>Mandi Destination</th>
+                                <th class="text-center">Distance</th>
+                                <th class="text-end">Price / Q</th>
+                                <th class="text-end">Fuel Cost</th>
+                                <th class="text-end">Gross Rev</th>
+                                <th class="text-end">Net Profit</th>
+                                <th class="text-end">Net Price/Q</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if result and result.arbitrage %}
+                                {% for m in result.arbitrage %}
+                                <tr>
+                                    <td><strong>{{ m.name }}</strong></td>
+                                    <td class="text-center">{{ m.distance }} km</td>
+                                    <td class="text-end">₹{{ m.price }}</td>
+                                    <td class="text-end text-danger">-₹{{ m.fuel_cost }}</td>
+                                    <td class="text-end">₹{{ m.gross_revenue }}</td>
+                                    <td class="text-end fw-bold text-success">₹{{ m.net_profit }}</td>
+                                    <td class="text-end fw-bold text-dark">₹{{ m.net_price_per_q }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-3 text-end">
+                    <button class="btn btn-outline-success btn-sm" onclick="speakMandiArbitrage()"><i class="fa-solid fa-volume-high me-1"></i> Speak Arbitrage Advice</button>
+                </div>
+            </div>
+
+            <!-- 7-Day & 30-Day Forecast Waves -->
+            <div class="mt-4 border-top pt-4">
+                <h5 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-calendar-week text-success me-1"></i> Smart Selling Window Predictor</h5>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 h-100 border-start border-success border-4">
+                            <h6 class="fw-bold text-success mb-1">7-Day Optimal Window</h6>
+                            <p class="small text-muted mb-2">Best Selling Date: <strong class="text-dark">{{ result.best_selling_day_7d }}</strong></p>
+                            <div class="d-flex justify-content-between align-items-center bg-white p-2 rounded border">
+                                <span class="small text-secondary">Peak Price:</span>
+                                <strong class="text-success">₹{{ result.best_selling_price_7d }} / q</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 h-100 border-start border-primary border-4">
+                            <h6 class="fw-bold text-primary mb-1">30-Day Optimal Window</h6>
+                            <p class="small text-muted mb-2">Best Selling Date: <strong class="text-dark">{{ result.best_selling_day_30d }}</strong></p>
+                            <div class="d-flex justify-content-between align-items-center bg-white p-2 rounded border">
+                                <span class="small text-secondary">Peak Price:</span>
+                                <strong class="text-primary">₹{{ result.best_selling_price_30d }} / q</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
+             style="border-radius: var(--border-radius); min-height: 400px; background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mb-3" style="width: 70px; height: 70px; font-size: 2.2rem; background: rgba(46, 125, 50, 0.1);">
+                <i class="fa-solid fa-tags text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success">Awaiting Crop Details</h4>
+            <p class="text-muted text-center" style="max-width: 400px;">
+                Select a crop and a target date on the left to activate our time-aware XGBoost price regression models.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function speakMandiArbitrage() {
+        const arbitrage = {{ result.arbitrage|tojson if result and result.arbitrage else '[]' }};
+        if (arbitrage.length === 0) return;
+        
+        let text = "Here is your mandi arbitrage advice. ";
+        let best = arbitrage[0];
+        arbitrage.forEach(m => {
+            if (m.net_profit > best.net_profit) {
+                best = m;
+            }
+        });
+        
+        text += `Based on a load of ${best.gross_revenue / best.price} quintals, `;
+        text += `the most profitable option is ${best.name} located at a distance of ${best.distance} kilometers, `;
+        text += `which yields a net profit of ${Math.round(best.net_profit)} rupees, equivalent to a net price of ${best.net_price_per_q} rupees per quintal. `;
+        text += "Other options include: ";
+        arbitrage.forEach(m => {
+            if (m.name !== best.name) {
+                text += `${m.name} with a net profit of ${Math.round(m.net_profit)} rupees. `;
+            }
+        });
+        
+        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
+        let audio = new Audio(audioUrl);
+        audio.play();
+    }
+
+    function speakPriceForecast() {
+        const crop = "{{ result.crop_title if result else '' }}";
+        const price = "{{ result.predicted_price if result else '' }}";
+        const month = "{{ result.month_name if result else '' }}";
+        const year = "{{ result.year if result else '' }}";
+        const best7d = "{{ result.best_selling_day_7d if result else '' }}";
+        const price7d = "{{ result.best_selling_price_7d if result else '' }}";
+        
+        let text = `Estimated market rate for ${crop} is ${price} rupees per quintal for ${month} ${year}. `;
+        text += `The optimal 7-day selling date is ${best7d} at a peak price of ${price7d} rupees per quintal.`;
+        
+        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
+        let audio = new Audio(audioUrl);
+        audio.play();
+    }
+</script>
+
+{% if result %}
+<script>
+    // Price trend line chart combining historical trends and futures
+    const labels = {{ chart_data.history_labels|tojson }}.concat({{ chart_data.forecast_labels|tojson }});
+    const historyVals = {{ chart_data.history_values|tojson }};
+    const forecastVals = {{ chart_data.forecast_values|tojson }};
+    
+    // Create a continuous dataset:
+    // History values padded with nulls for the forecast range
+    const histData = historyVals.concat(new Array(forecastVals.length).fill(null));
+    
+    // Forecast values padded with nulls for the history range (but connecting the last history point)
+    const fcData = new Array(historyVals.length - 1).fill(null)
+                    .concat([historyVals[historyVals.length - 1]])
+                    .concat(forecastVals);
+
+    new Chart(document.getElementById('priceTrendLineChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Historical Rate',
+                    data: histData,
+                    borderColor: '#78909c',
+                    backgroundColor: 'rgba(120, 144, 156, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Forecasted Future Rate',
+                    data: fcData,
+                    borderColor: '#2e7d32',
+                    backgroundColor: 'rgba(46, 125, 50, 0.15)',
+                    borderWidth: 3,
+                    borderDash: [5, 5],
+                    tension: 0.3,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { boxWidth: 12 } }
+            },
+            scales: {
+                y: {
+                    title: { display: true, text: 'Price (₹/Quintal)', font: { size: 10 } }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}Crop Recommendation - AgriSmart AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Input Form Card -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4 h-100">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-seedling text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Crop Recommendation</h4>
+            </div>
+            <p class="text-muted small">Enter soil and climate metrics below. Click the microphone icon to speak values aloud.</p>
+            
+            <form action="{{ url_for('crop_recommendation') }}" method="POST" class="mt-2">
+                <!-- Location Map Coordinate Input -->
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-success"><i class="fa-solid fa-map-location-dot me-1"></i> Select Location on Map (Auto-fill NPK/pH/Climate)</label>
+                    <div id="map" style="height: 180px; border-radius: 12px; border: 1px solid #ced4da;" class="mb-2"></div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-0">Latitude</label>
+                            <input type="text" class="form-control form-control-sm" id="latitude" name="latitude" placeholder="Latitude" value="{{ inputs.latitude if inputs and 'latitude' in inputs else '' }}" readonly>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-0">Longitude</label>
+                            <input type="text" class="form-control form-control-sm" id="longitude" name="longitude" placeholder="Longitude" value="{{ inputs.longitude if inputs and 'longitude' in inputs else '' }}" readonly>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- NPK Inputs -->
+                <h6 class="fw-bold text-success mb-3 mt-1">Soil Macronutrients (mg/kg)</h6>
+                <div class="row">
+                    <div class="col-sm-4 mb-3">
+                        <label for="nitrogen" class="form-label small fw-semibold">Nitrogen (N)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="200" class="form-control pe-5" id="nitrogen" name="nitrogen" value="{{ inputs.N if inputs else 80 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('nitrogen')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 mb-3">
+                        <label for="phosphorus" class="form-label small fw-semibold">Phosphorus (P)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="200" class="form-control pe-5" id="phosphorus" name="phosphorus" value="{{ inputs.P if inputs else 45 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('phosphorus')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 mb-3">
+                        <label for="potassium" class="form-label small fw-semibold">Potassium (K)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="300" class="form-control pe-5" id="potassium" name="potassium" value="{{ inputs.K if inputs else 40 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('potassium')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Environmental parameters -->
+                <h6 class="fw-bold text-success mb-3 mt-2">Environmental Climate Conditions</h6>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label for="temperature" class="form-label small fw-semibold">Temperature (°C)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="60" class="form-control pe-5" id="temperature" name="temperature" value="{{ inputs.temp if inputs else 24.5 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('temperature')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label for="humidity" class="form-label small fw-semibold">Humidity (%)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="100" class="form-control pe-5" id="humidity" name="humidity" value="{{ inputs.humidity if inputs else 82.0 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('humidity')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label for="ph" class="form-label small fw-semibold">Soil pH level</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="14" class="form-control pe-5" id="ph" name="ph" value="{{ inputs.ph if inputs else 6.3 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('ph')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 mb-4">
+                        <label for="rainfall" class="form-label small fw-semibold">Annual Rainfall (mm)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="1000" class="form-control pe-5" id="rainfall" name="rainfall" value="{{ inputs.rainfall if inputs else 185.0 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('rainfall')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2.5">
+                    Generate Crop Recommendations <i class="fa-solid fa-gears ms-1"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Output Card (Predictions & Charts) -->
+    <div class="col-lg-7">
+        {% if result %}
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-success mb-0">Analysis Results</h4>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakResults()"><i class="fa-solid fa-volume-high me-1"></i> Speak Results</button>
+            </div>
+            
+            <!-- Recommendations List -->
+            <div class="mb-4">
+                <h5 class="fw-bold text-secondary mb-3">Top Recommended Crops</h5>
+                
+                {% for item in result %}
+                <div class="mb-3 p-3 bg-light rounded-3 border-start border-4 {% if loop.index == 1 %}border-success{% elif loop.index == 2 %}border-primary{% else %}border-warning{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold fs-5 text-dark">{{ item.crop }}</span>
+                        <span class="badge {% if loop.index == 1 %}bg-success{% elif loop.index == 2 %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                            Confidence: {{ (item.confidence * 100)|round(1) }}%
+                        </span>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress mb-2" style="height: 8px;">
+                        <div class="progress-bar {% if loop.index == 1 %}bg-success{% elif loop.index == 2 %}bg-primary{% else %}bg-warning{% endif %}" 
+                             role="progressbar" style="width: {{ item.confidence * 100 }}%" 
+                             aria-valuenow="{{ item.confidence * 100 }}" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    
+                    <!-- Explainable AI Explanation -->
+                    <div class="small text-muted mt-2">
+                        <i class="fa-solid fa-circle-info text-success me-1"></i> {{ item.explanation|safe }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Explainable AI Charts Row -->
+            <h5 class="fw-bold text-secondary mb-3">Explainable AI Insights</h5>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div class="border rounded p-3 text-center h-100 bg-light">
+                        <h6 class="fw-bold text-secondary small mb-2">Confidence Comparison</h6>
+                        <div style="position: relative; height: 180px;">
+                            <canvas id="confidenceBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-sm-6">
+                    <div class="border rounded p-3 text-center h-100 bg-light">
+                        <h6 class="fw-bold text-secondary small mb-2">Feature Importance (Model Decision Drivers)</h6>
+                        <div style="position: relative; height: 180px;">
+                            <canvas id="featureImportanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
+             style="border-radius: var(--border-radius); min-height: 400px; background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mb-3" style="width: 70px; height: 70px; font-size: 2.2rem;">
+                <i class="fa-solid fa-magnifying-glass-chart"></i>
+            </div>
+            <h4 class="fw-bold text-success">Awaiting Soil Analysis</h4>
+            <p class="text-muted text-center" style="max-width: 400px;">
+                Submit the soil and climate parameters on the left to activate our Random Forest classification model.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let map, marker;
+    document.addEventListener("DOMContentLoaded", function() {
+        // Default center coordinates: India center
+        const defaultLat = 20.5937;
+        const defaultLng = 78.9629;
+        
+        // Use existing inputs latitude/longitude if available, else default
+        const initialLat = {% if inputs and inputs.latitude %}{{ inputs.latitude }}{% else %}defaultLat{% endif %};
+        const initialLng = {% if inputs and inputs.longitude %}{{ inputs.longitude }}{% else %}defaultLng{% endif %};
+        
+        map = L.map('map').setView([initialLat, initialLng], 5);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        marker = L.marker([initialLat, initialLng], {draggable: true}).addTo(map);
+        
+        // Update input values on load if they are not set
+        if (!document.getElementById('latitude').value) {
+            updateCoordinates(initialLat, initialLng);
+        }
+        
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateCoordinates(e.latlng.lat, e.latlng.lng);
+            fetchSoilGridData(e.latlng.lat, e.latlng.lng);
+        });
+        
+        marker.on('dragend', function(e) {
+            const position = marker.getLatLng();
+            updateCoordinates(position.lat, position.lng);
+            fetchSoilGridData(position.lat, position.lng);
+        });
+    });
+    
+    function updateCoordinates(lat, lng) {
+        document.getElementById('latitude').value = lat.toFixed(6);
+        document.getElementById('longitude').value = lng.toFixed(6);
+    }
+    
+    function fetchSoilGridData(lat, lng) {
+        fetch(`/api/soil-grids?lat=${lat}&lng=${lng}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) return;
+                document.getElementById('nitrogen').value = Math.round(data.nitrogen);
+                document.getElementById('phosphorus').value = Math.round(data.phosphorus);
+                document.getElementById('potassium').value = Math.round(data.potassium);
+                document.getElementById('ph').value = data.ph;
+                document.getElementById('temperature').value = data.temperature;
+                document.getElementById('humidity').value = data.humidity;
+                document.getElementById('rainfall').value = data.rainfall;
+            })
+            .catch(err => console.error("Error fetching soil grid data:", err));
+    }
+    
+    function speakResults() {
+        let text = "Here are your crop recommendations. ";
+        const crops = {{ result|tojson if result else '[]' }};
+        if (crops.length === 0) return;
+        
+        crops.forEach((item, index) => {
+            text += `Number ${index + 1}: ${item.crop} with confidence ${Math.round(item.confidence * 100)} percent. `;
+            let cleanExplanation = item.explanation.replace(/<\/?[^>]+(>|$)/g, "");
+            text += `${cleanExplanation} `;
+        });
+        
+        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
+        let audio = new Audio(audioUrl);
+        audio.play();
+    }
+</script>
+
+{% if result %}
+<script>
+    // 1. Confidence Bar Chart
+    const cropNames = {{ result|map(attribute='crop')|list|tojson }};
+    const cropConfidences = {{ result|map(attribute='confidence')|list|tojson }}.map(x => x * 100);
+    
+    new Chart(document.getElementById('confidenceBarChart'), {
+        type: 'bar',
+        data: {
+            labels: cropNames,
+            datasets: [{
+                data: cropConfidences,
+                backgroundColor: ['#2e7d32', '#2196f3', '#ffc107'],
+                borderRadius: 6,
+                barThickness: 25
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, max: 100, title: { display: true, text: 'Confidence (%)', font: { size: 10 } } }
+            }
+        }
+    });
+
+    // 2. Feature Importance Chart
+    const featLabels = {{ feature_importance.keys()|list|tojson }};
+    const featValues = {{ feature_importance.values()|list|tojson }}.map(x => x * 100);
+    
+    new Chart(document.getElementById('featureImportanceChart'), {
+        type: 'doughnut',
+        data: {
+            labels: featLabels,
+            datasets: [{
+                data: featValues,
+                backgroundColor: ['#e57373', '#f06292', '#ba68c8', '#9575cd', '#7986cb', '#64b5f6', '#4db6ac'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return ` ${context.label}: ${context.raw.toFixed(1)}% influence`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

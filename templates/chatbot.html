@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Farming Assistant - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Header Card -->
+        <div class="header-card mb-4 p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <h1 class="h3 fw-bold text-success mb-1">AI Farming Assistant</h1>
+                <p class="text-muted mb-0">Ask questions about crop diseases, NPK deficits, soil pH tuning, or regional planting tips.</p>
+            </div>
+            <div class="d-none d-sm-flex align-items-center gap-2">
+                <span class="badge bg-success-subtle text-success border border-success rounded-pill px-2.5 py-1">
+                    <i class="fa-solid fa-circle-check"></i> Agronomist Engine Active
+                </span>
+            </div>
+        </div>
+        
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="bg-light text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                    <i class="fa-solid fa-robot fs-4"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0 text-white">AgriSmart AI Assistant</h5>
+                    <small class="text-white-50"><i class="fa-solid fa-circle text-success fs-6" style="font-size: 8px !important;"></i> Online | Ready to help</small>
+                </div>
+            </div>
+            
+            <!-- Chat Messages Scroll Area -->
+            <div class="chat-messages d-flex flex-column" id="chat-messages">
+                <!-- Initial Bot Greeting -->
+                <div class="chat-bubble bot">
+                    <p>Hello! I am your **AI Farming Assistant**.</p>
+                    <p>I can help you analyze soil quality, treat diseases, select fertilizers, and plan seasonal crop cycles. What would you like to discuss?</p>
+                    <p>Here are some examples of what you can ask me:</p>
+                    <ul>
+                        <li><em>"How do I cure potato late blight?"</em></li>
+                        <li><em>"What fertilizer is best for nitrogen deficiency?"</em></li>
+                        <li><em>"Why is crop rotation important?"</em></li>
+                        <li><em>"What is the ideal pH for rice?"</em></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <form onsubmit="event.preventDefault(); sendMessage();" class="d-flex gap-2">
+                    <div class="input-group">
+                        <input type="text" id="chat-input" class="form-control pe-5 py-2.5" placeholder="Type agricultural question here, or speak..." autocomplete="off" required>
+                        <button type="button" class="voice-btn" onclick="startVoiceInput('chat-input')"><i class="fa-solid fa-microphone"></i></button>
+                    </div>
+                    <button type="submit" class="btn btn-success px-4" id="chat-send-btn">
+                        Send <i class="fa-solid fa-paper-plane ms-1"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Focus chat input on page load
+    document.getElementById('chat-input').focus();
+    
+    // Automatically parse initial markdown response inside the bot bubble
+    document.addEventListener('DOMContentLoaded', function() {
+        const botBubble = document.querySelector('.chat-bubble.bot');
+        if (botBubble) {
+            botBubble.innerHTML = parseMarkdown(botBubble.innerHTML);
+        }
+    });
+</script>
+{% endblock %}

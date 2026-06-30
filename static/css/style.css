@@ -1,0 +1,396 @@
+/* Premium Smart Agriculture CSS Design System */
+
+:root {
+    --primary-color: #2e7d32;
+    --primary-light: #4caf50;
+    --primary-dark: #1b5e20;
+    --accent-color: #81c784;
+    --bg-color: #f1f8e9;
+    --card-bg: rgba(255, 255, 255, 0.9);
+    --text-primary: #263238;
+    --text-secondary: #546e7a;
+    --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.05);
+    --shadow-hover: 0 15px 35px rgba(46, 125, 50, 0.15);
+    --border-radius: 16px;
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Base Layout - Sidebar & Content */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 280px;
+    background: linear-gradient(135deg, var(--primary-dark), #123c14);
+    color: white;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    z-index: 1000;
+    box-shadow: 4px 0 25px rgba(0,0,0,0.1);
+    transition: var(--transition-smooth);
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.75);
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    transition: var(--transition-smooth);
+}
+
+.sidebar .nav-link:hover, .sidebar .nav-link.active {
+    color: white;
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateX(5px);
+}
+
+.sidebar .nav-link.active {
+    background: linear-gradient(90deg, var(--primary-light), var(--primary-color));
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.main-content {
+    flex-grow: 1;
+    margin-left: 280px;
+    padding: 2.5rem;
+    min-width: 0;
+    transition: var(--transition-smooth);
+}
+
+/* User Greeting Header */
+.header-card {
+    background: linear-gradient(135deg, #ffffff, #f9fbe7);
+    border-radius: var(--border-radius);
+    padding: 1.5rem 2rem;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 2rem;
+    border-left: 5px solid var(--primary-color);
+}
+
+/* Premium Dashboard Cards */
+.stat-card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-light), var(--primary-color));
+    opacity: 0;
+    transition: var(--transition-smooth);
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-hover);
+}
+
+.stat-card:hover::before {
+    opacity: 1;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: rgba(76, 175, 80, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Modern Glassmorphic Form Panels */
+.prediction-form-card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(10px);
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    border: 1px solid #cfd8dc;
+    transition: var(--transition-smooth);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.2);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    border: none;
+    border-radius: 10px;
+    padding: 0.8rem 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2);
+    transition: var(--transition-smooth);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 125, 50, 0.3);
+}
+
+/* Voice Input Controls */
+.voice-input-container {
+    position: relative;
+}
+
+.voice-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    transition: var(--transition-smooth);
+    cursor: pointer;
+    font-size: 1.2rem;
+    z-index: 10;
+}
+
+.voice-btn:hover {
+    color: var(--primary-color);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.voice-btn.listening {
+    color: #f44336;
+    animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: translateY(-50%) scale(1); opacity: 1; }
+    50% { transform: translateY(-50%) scale(1.2); opacity: 0.5; }
+    100% { transform: translateY(-50%) scale(1); opacity: 1; }
+}
+
+/* Disease Upload Zone */
+.upload-zone {
+    border: 2px dashed #9ccc65;
+    border-radius: var(--border-radius);
+    padding: 3rem 1.5rem;
+    text-align: center;
+    background: rgba(241, 248, 233, 0.4);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.upload-zone:hover {
+    background: rgba(241, 248, 233, 0.8);
+    border-color: var(--primary-color);
+}
+
+/* Chatbot UI Components */
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 550px;
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.chat-header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+    color: white;
+    padding: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chat-messages {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: #fdfefe;
+}
+
+.chat-bubble {
+    max-width: 75%;
+    margin-bottom: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 18px;
+    line-height: 1.5;
+}
+
+.chat-bubble.bot {
+    background-color: #f1f8e9;
+    color: var(--text-primary);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    border: 1px solid rgba(46, 125, 50, 0.1);
+}
+
+.chat-bubble.user {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    margin-left: auto;
+}
+
+.chat-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.chat-input-area {
+    padding: 1rem;
+    background: #f5f7f8;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* Weather UI Dashboard styling */
+.weather-main-card {
+    background: linear-gradient(135deg, #81d4fa, #0288d1);
+    color: white;
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    overflow: hidden;
+}
+
+.weather-indicator-box {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 1rem;
+    backdrop-filter: blur(5px);
+    text-align: center;
+}
+
+/* Explainable AI Elements */
+.xai-badge-optimal {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.xai-badge-deficient {
+    background-color: #ffebee;
+    color: #c62828;
+    font-weight: 600;
+}
+
+.xai-badge-surplus {
+    background-color: #fff3e0;
+    color: #ef6c00;
+    font-weight: 600;
+}
+
+.list-group-item-xai {
+    border-left: 4px solid #cfd8dc;
+    margin-bottom: 6px;
+    border-radius: 0 8px 8px 0 !important;
+}
+
+.list-group-item-xai.optimal {
+    border-left-color: #2e7d32;
+    background-color: #fbfdfb;
+}
+
+.list-group-item-xai.deficient {
+    border-left-color: #c62828;
+    background-color: #fffdfd;
+}
+
+.list-group-item-xai.surplus {
+    border-left-color: #ef6c00;
+    background-color: #fffefd;
+}
+
+/* Loading overlays */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    border-radius: var(--border-radius);
+    backdrop-filter: blur(4px);
+}
+
+/* Mobile responsive menu */
+@media (max-width: 992px) {
+    .sidebar {
+        width: 80px;
+        padding: 2rem 0.5rem;
+    }
+    .sidebar .sidebar-brand-text {
+        display: none;
+    }
+    .sidebar .nav-link span {
+        display: none;
+    }
+    .sidebar .nav-link {
+        justify-content: center;
+        padding: 0.8rem;
+    }
+    .main-content {
+        margin-left: 80px;
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .app-wrapper {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 0.8rem;
+    }
+    .main-content {
+        margin-left: 0;
+        padding: 1rem;
+    }
+}

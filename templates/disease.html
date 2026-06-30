@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}Disease Predictor - AgriSmart AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Image Upload Card -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4 h-100">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-eye-dropper text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Disease Predictor</h4>
+            </div>
+            <p class="text-muted small">Upload a photograph of a plant leaf (Tomato, Potato, Apple, or Corn) to run CNN diagnostics and identify symptoms.</p>
+            
+            <form action="{{ url_for('disease_prediction') }}" method="POST" enctype="multipart/form-data" class="mt-3">
+                <!-- Location Map Coordinate Input -->
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-success"><i class="fa-solid fa-map-location-dot me-1"></i> Pin Outbreak Location on Map</label>
+                    <div id="map" style="height: 180px; border-radius: 12px; border: 1px solid #ced4da;" class="mb-2"></div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-0">Latitude</label>
+                            <input type="text" class="form-control form-control-sm" id="latitude" name="latitude" placeholder="Latitude" value="{{ inputs.latitude if inputs and 'latitude' in inputs else '' }}" readonly>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-0">Longitude</label>
+                            <input type="text" class="form-control form-control-sm" id="longitude" name="longitude" placeholder="Longitude" value="{{ inputs.longitude if inputs and 'longitude' in inputs else '' }}" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Styled Drag & Drop File Input -->
+                <div class="mb-4">
+                    <label for="leaf_image" class="form-label d-none">Leaf Photo</label>
+                    <div class="upload-zone" onclick="document.getElementById('leaf_image').click()" id="upload-zone-wrapper">
+                        <div id="upload-prompt">
+                            <i class="fa-solid fa-cloud-arrow-up text-success display-4 d-block mb-3"></i>
+                            <span class="d-block fw-bold text-dark mb-1">Click to browse image files</span>
+                            <span class="text-muted small d-block">Supports JPEG, PNG up to 16MB</span>
+                        </div>
+                        <div id="upload-loading" class="d-none py-2">
+                            <div class="spinner-border text-success mb-2" role="status" style="width: 2.5rem; height: 2.5rem;"></div>
+                            <span class="d-block fw-bold text-success mb-1">Analyzing Specimen...</span>
+                            <span class="text-muted small d-block">Running CNN Plant Disease Scan</span>
+                        </div>
+                        <span id="file-name-display" class="mt-3 badge bg-success text-white px-3 py-1.5 rounded d-none"></span>
+                    </div>
+                    <input type="file" class="d-none" id="leaf_image" name="leaf_image" accept="image/*" required onchange="handleFileSelectAndSubmit(this)">
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2.5 d-none">
+                    Start CNN Diagnostics <i class="fa-solid fa-microscope ms-1"></i>
+                </button>
+            </form>
+            
+            {% if filename %}
+            <div class="mt-4 text-center text-start">
+                <h6 class="fw-bold text-secondary text-start mb-2">Crop Specimen Visual Analysis</h6>
+                <div class="border rounded-3 overflow-hidden shadow-sm mb-3" style="max-height: 250px;">
+                    {% if result and result.annotated_file %}
+                    <img src="{{ url_for('static', filename='uploads/' + result.annotated_file) }}" class="img-fluid" style="width: 100%; object-fit: cover;" alt="Leaf analysis">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='uploads/' + filename) }}" class="img-fluid" style="width: 100%; object-fit: cover;" alt="Leaf specimen">
+                    {% endif %}
+                </div>
+                {% if result and result.status != 'Healthy' and result.status != 'Unknown' %}
+                <div class="text-start bg-light p-3 rounded border small mb-2">
+                    <span class="d-block mb-1"><strong>Leaf Infection Ratio (Affected Area):</strong> {{ result.affected_area_percentage }}%</span>
+                    <span class="d-block"><strong>Estimated Spot Severity:</strong> {{ result.disease_severity_percentage }}%</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Output Card (Predictions & Guidelines) -->
+    <div class="col-lg-7">
+        {% if result %}
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-success mb-0">Diagnostic Report</h4>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakDiagnostics()"><i class="fa-solid fa-volume-high me-1"></i> Speak Report</button>
+            </div>
+            
+            <!-- Health Status Banner -->
+            <div class="alert {% if result.status == 'Healthy' %}alert-success{% else %}alert-danger{% endif %} border-0 p-4 mb-4 d-flex align-items-center gap-3" style="border-radius: var(--border-radius);">
+                <div class="rounded-circle bg-white d-flex align-items-center justify-content-center text-center shadow-sm" style="width: 60px; height: 60px; min-width: 60px;">
+                    {% if result.status == 'Healthy' %}
+                    <i class="fa-solid fa-heart-pulse text-success fs-2"></i>
+                    {% else %}
+                    <i class="fa-solid fa-bug text-danger fs-2"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <span class="d-block text-uppercase small fw-bold mb-0">Specimen Diagnosis</span>
+                    <h2 class="fw-bold mb-0 {% if result.status == 'Healthy' %}text-success{% else %}text-danger{% endif %}">{{ result.disease }}</h2>
+                    <small class="text-secondary fw-semibold">Model Match Confidence: {{ result.confidence }}%</small>
+                </div>
+            </div>
+            
+            {% if result.status != 'Healthy' %}
+            <!-- Symptoms -->
+            <div class="mb-4">
+                <h5 class="fw-bold text-secondary"><i class="fa-solid fa-circle-exclamation me-1"></i> Pathogen Symptoms</h5>
+                <ul class="mb-0 mt-2 pl-3 text-dark">
+                    {% for symptom in result.symptoms %}
+                    <li class="mb-1">{{ symptom }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <!-- Treatment Plans -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 border-start border-success border-4 h-100">
+                        <h6 class="fw-bold text-success"><i class="fa-solid fa-leaf me-1"></i> Bio / Organic Treatment</h6>
+                        <p class="small mb-0 text-secondary">{{ result.organic_treatment }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 border-start border-danger border-4 h-100">
+                        <h6 class="fw-bold text-danger"><i class="fa-solid fa-prescription-bottle-medical me-1"></i> Chemical Treatment</h6>
+                        <p class="small mb-0 text-secondary">{{ result.chemical_treatment }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Prevention -->
+            <div>
+                <h5 class="fw-bold text-secondary"><i class="fa-solid fa-shield-halved me-1"></i> Preventative Controls</h5>
+                <ul class="mb-0 mt-2 pl-3 text-dark">
+                    {% for prev in result.prevention %}
+                    <li class="mb-1">{{ prev }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% else %}
+            <!-- Healthy Details -->
+            <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-square-check text-success display-2 mb-3"></i>
+                <h5 class="fw-bold text-success">Plant Specimen Healthy!</h5>
+                <p style="max-width: 450px; margin: 0 auto;" class="small">
+                    No leaf anomalies, molds, or spot markings were flagged by the network. Maintain regular organic composting, crop rotation schedules, and drip lines to prevent soil fungal splashing.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
+             style="border-radius: var(--border-radius); min-height: 400px; background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mb-3" style="width: 70px; height: 70px; font-size: 2.2rem; background: rgba(46, 125, 50, 0.1);">
+                <i class="fa-solid fa-file-medical text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success">Awaiting Leaf Specimen</h4>
+            <p class="text-muted text-center" style="max-width: 400px;">
+                Select a close-up photo of the infected crop foliage on the left to activate our EfficientNetB0 image classification diagnostics.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let map, marker;
+    document.addEventListener("DOMContentLoaded", function() {
+        // Default center coordinates: India center
+        const defaultLat = 20.5937;
+        const defaultLng = 78.9629;
+        
+        // Use existing inputs latitude/longitude if available, else default
+        const initialLat = {% if inputs and inputs.latitude %}{{ inputs.latitude }}{% else %}defaultLat{% endif %};
+        const initialLng = {% if inputs and inputs.longitude %}{{ inputs.longitude }}{% else %}defaultLng{% endif %};
+        
+        map = L.map('map').setView([initialLat, initialLng], 5);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        marker = L.marker([initialLat, initialLng], {draggable: true}).addTo(map);
+        
+        // Update input values on load if they are not set
+        if (!document.getElementById('latitude').value) {
+            updateCoordinates(initialLat, initialLng);
+        }
+        
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateCoordinates(e.latlng.lat, e.latlng.lng);
+        });
+        
+        marker.on('dragend', function(e) {
+            const position = marker.getLatLng();
+            updateCoordinates(position.lat, position.lng);
+        });
+    });
+    
+    function updateCoordinates(lat, lng) {
+        document.getElementById('latitude').value = lat.toFixed(6);
+        document.getElementById('longitude').value = lng.toFixed(6);
+    }
+
+    function handleFileSelectAndSubmit(input) {
+        const file = input.files[0];
+        if (!file) return;
+        
+        const display = document.getElementById('file-name-display');
+        const promptDiv = document.getElementById('upload-prompt');
+        const loadingDiv = document.getElementById('upload-loading');
+        
+        if (display) {
+            display.innerText = "Selected: " + file.name;
+            display.classList.remove('d-none');
+        }
+        
+        if (promptDiv && loadingDiv) {
+            promptDiv.classList.add('d-none');
+            loadingDiv.classList.remove('d-none');
+        }
+        
+        const wrapper = document.getElementById('upload-zone-wrapper');
+        if (wrapper) {
+            wrapper.style.pointerEvents = 'none';
+        }
+        
+        // Auto-submit the form
+        setTimeout(() => {
+            input.form.submit();
+        }, 400);
+    }
+    
+    function speakDiagnostics() {
+        const disease = "{{ result.disease if result else '' }}";
+        const status = "{{ result.status if result else '' }}";
+        const confidence = "{{ result.confidence if result else '' }}";
+        if (!disease) return;
+        
+        let text = `Diagnostic report indicates a health status of ${status}. The diagnosed condition is ${disease} with a model confidence of ${confidence} percent. `;
+        
+        if (status !== 'Healthy') {
+            text += "Identified pathogen symptoms are: ";
+            const symptoms = {{ result.symptoms|tojson if result and result.symptoms else '[]' }};
+            symptoms.forEach(s => text += `${s}. `);
+            
+            text += "Recommended organic treatment is: " + "{{ result.organic_treatment|escape if result else '' }}".replace(/<\/?[^>]+(>|$)/g, "") + ". ";
+            text += "Recommended chemical treatment is: " + "{{ result.chemical_treatment|escape if result else '' }}".replace(/<\/?[^>]+(>|$)/g, "") + ". ";
+        } else {
+            text += "Your plant specimen appears healthy. No leaf anomalies, molds, or spot markings were flagged.";
+        }
+        
+        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
+        let audio = new Audio(audioUrl);
+        audio.play();
+    }
+</script>
+{% endblock %}

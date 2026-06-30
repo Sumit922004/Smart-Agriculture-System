@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 85vh;">
+    <div class="card border-0 shadow-lg overflow-hidden" style="width: 1000px; max-width: 100%; border-radius: 20px;">
+        <div class="row g-0">
+            <!-- Left Side: Graphic container -->
+            <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-5 text-white" 
+                 style="background: linear-gradient(135deg, #1b5e20, #2e7d32); min-height: 550px;">
+                <div>
+                    <h3 class="fw-bold mb-3"><i class="fa-solid fa-leaf me-2"></i>AgriSmart AI</h3>
+                    <p class="text-white-50">Create your account to store prediction histories, monitor soil conditions, and track local market pricing trends.</p>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <i class="fa-solid fa-cloud-sun-rain text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>Integrate Weather Forecasts</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <i class="fa-solid fa-download text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>Download PDF Prediction Logs</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-microphone text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>Hands-free Voice Form Fill</span>
+                    </div>
+                </div>
+                <div>
+                    <small class="text-white-50">© 2026 Smart Agriculture Prediction System</small>
+                </div>
+            </div>
+            
+            <!-- Right Side: Register Form -->
+            <div class="col-md-7 p-5 bg-white d-flex flex-column justify-content-center">
+                <div class="mb-4">
+                    <h2 class="fw-bold text-success">Register account</h2>
+                    <p class="text-muted">Fill out the details below to join our smart farming network.</p>
+                </div>
+                
+                <form action="{{ url_for('register') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-secondary"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" class="form-control border-start-0 bg-light" id="username" name="username" placeholder="farmer_john" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-secondary"><i class="fa-solid fa-envelope"></i></span>
+                            <input type="email" class="form-control border-start-0 bg-light" id="email" name="email" placeholder="john@email.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label for="password" class="form-label fw-semibold">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-secondary"><i class="fa-solid fa-lock"></i></span>
+                                <input type="password" class="form-control border-start-0 bg-light" id="password" name="password" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 mb-4">
+                            <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-secondary"><i class="fa-solid fa-circle-check"></i></span>
+                                <input type="password" class="form-control border-start-0 bg-light" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 mb-3 fs-6">
+                        Register Account <i class="fa-solid fa-user-plus ms-1"></i>
+                    </button>
+                    
+                    <div class="text-center">
+                        <span class="text-muted">Already have an account?</span> 
+                        <a href="{{ url_for('login') }}" class="text-success fw-bold text-decoration-none ms-1">Log In here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

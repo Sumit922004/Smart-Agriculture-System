@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Prediction History - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm p-4" style="border-radius: var(--border-radius);">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold text-success mb-1">Prediction Logs & Reports</h4>
+            <p class="text-muted small mb-0">Browse through your analytical history. Click PDF to download a formatted agronomist report.</p>
+        </div>
+        <div class="bg-success-subtle text-success border border-success rounded-pill px-3 py-1.5 fw-bold small">
+            Total Logs: {{ logs|length }}
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="text-secondary small">Analysis Type</th>
+                    <th class="text-secondary small">Timestamp</th>
+                    <th class="text-secondary small">Input Configuration</th>
+                    <th class="text-secondary small">Prediction Output</th>
+                    <th class="text-secondary text-end small">Report Document</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>
+                        <span class="badge rounded-pill {% if log.module_name == 'Crop Recommendation' %}bg-success{% elif log.module_name == 'Fertilizer Recommendation' %}bg-info text-dark{% elif log.module_name == 'Disease Prediction' %}bg-danger{% elif log.module_name == 'Yield Prediction' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                            {{ log.module_name }}
+                        </span>
+                    </td>
+                    <td>
+                        <small class="text-dark fw-semibold d-block">
+                            {{ log.created_at }}
+                        </small>
+                    </td>
+                    <td>
+                        <div style="max-width: 250px;">
+                            <small class="text-secondary">
+                                {% if log.module_name == 'Crop Recommendation' %}
+                                    <strong>N:</strong> {{ log.inputs.N }}, <strong>P:</strong> {{ log.inputs.P }}, <strong>K:</strong> {{ log.inputs.K }}<br>
+                                    <strong>pH:</strong> {{ log.inputs.ph }}, <strong>Rainfall:</strong> {{ log.inputs.rainfall }}mm
+                                {% elif log.module_name == 'Fertilizer Recommendation' %}
+                                    <strong>Crop:</strong> {{ log.inputs.crop|capitalize }}<br>
+                                    <strong>Soil:</strong> {{ log.inputs.soil_type|capitalize }}, <strong>NPK:</strong> {{ log.inputs.N }}/{{ log.inputs.P }}/{{ log.inputs.K }}
+                                {% elif log.module_name == 'Yield Prediction' %}
+                                    <strong>Crop:</strong> {{ log.inputs.crop|capitalize }}<br>
+                                    <strong>Area:</strong> {{ log.inputs.area }} ha, <strong>Fertilizer:</strong> {{ log.inputs.fertilizer }} kg/ha
+                                {% elif log.module_name == 'Price Prediction' %}
+                                    <strong>Crop:</strong> {{ log.inputs.crop|capitalize }}<br>
+                                    <strong>Target Date:</strong> {{ log.inputs.month }}/{{ log.inputs.year }}
+                                {% elif log.module_name == 'Disease Prediction' %}
+                                    <strong>Specimen Image:</strong> {{ log.inputs.image_file }}
+                                {% endif %}
+                            </small>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="max-width: 320px;">
+                            <strong class="text-dark">
+                                {% if log.module_name == 'Crop Recommendation' %}
+                                    1. {{ log.outputs.recommendations[0].crop }} ({{ (log.outputs.recommendations[0].confidence * 100)|round(1) }}%)<br>
+                                    <small class="text-muted">2. {{ log.outputs.recommendations[1].crop }}, 3. {{ log.outputs.recommendations[2].crop }}</small>
+                                
+                                {% elif log.module_name == 'Fertilizer Recommendation' %}
+                                    {{ log.outputs.fertilizer }}
+                                    <small class="text-muted d-block">{{ log.outputs.nutrient_focus }}</small>
+                                
+                                {% elif log.module_name == 'Yield Prediction' %}
+                                    {{ log.outputs.yield_per_hectare }} tons/ha
+                                    <small class="text-muted d-block">Projected Total: {{ log.outputs.total_yield }} tons</small>
+                                
+                                {% elif log.module_name == 'Price Prediction' %}
+                                    ₹{{ log.outputs.predicted_price }} / quintal
+                                    <small class="text-muted d-block">Season: {{ log.outputs.month_name }} {{ log.outputs.year }}</small>
+                                
+                                {% elif log.module_name == 'Disease Prediction' %}
+                                    {{ log.outputs.disease }}
+                                    <small class="text-muted d-block">Confidence: {{ log.outputs.confidence }}% ({{ log.outputs.status }})</small>
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('download_report', prediction_id=log.id) }}" class="btn btn-sm btn-outline-success">
+                            <i class="fa-solid fa-file-pdf me-1"></i> Download Report
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-folder-open fs-1 d-block mb-3 text-black-50"></i>
+                        <h5>No historical logs found</h5>
+                        <p class="small text-muted mb-0">Log in to different modules and run analyses to compile history reports.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

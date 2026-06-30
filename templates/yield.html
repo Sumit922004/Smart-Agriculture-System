@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Yield Forecasting - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Input Form Card -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4 h-100">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-wheat-awn text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Yield Forecasting</h4>
+            </div>
+            <p class="text-muted small">Enter environmental and acreage details below. Click the microphone icon to speak values aloud.</p>
+            
+            <form action="{{ url_for('yield_prediction') }}" method="POST" class="mt-2">
+                <!-- Crop selection -->
+                <div class="mb-3">
+                    <label for="crop" class="form-label small fw-semibold">Cultivated Crop</label>
+                    <select class="form-select bg-light" id="crop" name="crop" required>
+                        <option value="" disabled {% if not inputs %}selected{% endif %}>Select Crop</option>
+                        {% for c in crops %}
+                        <option value="{{ c }}" {% if inputs and inputs.crop.lower() == c.lower() %}selected{% endif %}>{{ c.capitalize() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Acreage -->
+                <div class="mb-3">
+                    <label for="area" class="form-label small fw-semibold">Cultivation Area (Hectares)</label>
+                    <div class="voice-input-container">
+                        <input type="number" step="any" min="0.1" max="1000" class="form-control pe-5 bg-light" id="area" name="area" value="{{ inputs.area if inputs else 5.0 }}" required>
+                        <button type="button" class="voice-btn" onclick="startVoiceInput('area')"><i class="fa-solid fa-microphone"></i></button>
+                    </div>
+                </div>
+                
+                <!-- Environmental parameters -->
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label for="rainfall" class="form-label small fw-semibold">Rainfall (mm)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="1000" class="form-control pe-5 bg-light" id="rainfall" name="rainfall" value="{{ inputs.rainfall if inputs else 120.0 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('rainfall')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label for="temperature" class="form-label small fw-semibold">Temperature (°C)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="60" class="form-control pe-5 bg-light" id="temperature" name="temperature" value="{{ inputs.temperature if inputs else 26.0 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('temperature')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label for="humidity" class="form-label small fw-semibold">Humidity (%)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="100" class="form-control pe-5 bg-light" id="humidity" name="humidity" value="{{ inputs.humidity if inputs else 70.0 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('humidity')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 mb-4">
+                        <label for="fertilizer" class="form-label small fw-semibold">Fertilizer Usage (kg/ha)</label>
+                        <div class="voice-input-container">
+                            <input type="number" step="any" min="0" max="500" class="form-control pe-5 bg-light" id="fertilizer" name="fertilizer" value="{{ inputs.fertilizer if inputs else 120.0 }}" required>
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('fertilizer')"><i class="fa-solid fa-microphone"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2.5">
+                    Forecast Expected Yield <i class="fa-solid fa-calculator ms-1"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Output Card -->
+    <div class="col-lg-7">
+        {% if result %}
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-success mb-0">Forecasting Output</h4>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakYieldForecast()"><i class="fa-solid fa-volume-high me-1"></i> Speak Report</button>
+            </div>
+            
+            <!-- Predicted yields primary badges -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="p-4 rounded-3 text-center bg-success text-white" style="background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;">
+                        <span class="d-block text-white-50 small text-uppercase fw-bold mb-1">Yield Productivity</span>
+                        <h2 class="display-5 fw-extrabold mb-1" style="font-weight: 800;">{{ result.yield_per_hectare }}</h2>
+                        <small class="fw-semibold">Tons / Hectare</small>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-4 rounded-3 text-center bg-info text-white" style="background: linear-gradient(135deg, #0288d1, #01579b) !important;">
+                        <span class="d-block text-white-50 small text-uppercase fw-bold mb-1">Total Production</span>
+                        <h2 class="display-5 fw-extrabold mb-1" style="font-weight: 800;">{{ result.total_yield }}</h2>
+                        <small class="fw-semibold">Total Tons (Across {{ result.inputs.area }} ha)</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Environmental Sensitivity breakdown -->
+            <div>
+                <h5 class="fw-bold text-secondary mb-3">Model Environmental Analysis</h5>
+                <p class="small text-muted mb-3">This forecast is processed using XGBoost regression models that correlate soil fertility and weather indices with yield curves:</p>
+                
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 bg-light">
+                            <span class="d-block small text-secondary fw-semibold">Soil supplement index</span>
+                            <strong class="fs-5 text-dark">{{ result.inputs.fertilizer }} kg / hectare</strong>
+                            <small class="d-block text-muted mt-1">Optimal baseline is 100-150 kg/ha.</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 bg-light">
+                            <span class="d-block small text-secondary fw-semibold">Rainfall allocation</span>
+                            <strong class="fs-5 text-dark">{{ result.inputs.rainfall }} mm</strong>
+                            <small class="d-block text-muted mt-1">Water availability affects crop density.</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 bg-light">
+                            <span class="d-block small text-secondary fw-semibold">Temperature variance</span>
+                            <strong class="fs-5 text-dark">{{ result.inputs.temp }} °C</strong>
+                            <small class="d-block text-muted mt-1">Heat stress can impair yield volume.</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 bg-light">
+                            <span class="d-block small text-secondary fw-semibold">Crop variety scaling</span>
+                            <strong class="fs-5 text-dark">{{ result.inputs.crop }}</strong>
+                            <small class="d-block text-muted mt-1">Adjusted to genetic baseline yields.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Yield Potential & Agronomic Suggestions -->
+            <div class="mt-4 border-top pt-4">
+                <h5 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-lightbulb text-success me-1"></i> Yield Potential & Agronomic Recommendations</h5>
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-sm-4 text-center">
+                        <div class="p-3 border rounded bg-white shadow-sm">
+                            <span class="d-block text-uppercase small text-muted fw-bold mb-1">Yield Potential</span>
+                            <span class="display-6 fw-bold {% if result.yield_potential_score >= 75 %}text-success{% elif result.yield_potential_score >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ result.yield_potential_score }}%</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-8">
+                        <ul class="mb-0 small text-dark pl-3">
+                            {% for sug in result.suggestions %}
+                            <li class="mb-1">{{ sug }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
+             style="border-radius: var(--border-radius); min-height: 400px; background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mb-3" style="width: 70px; height: 70px; font-size: 2.2rem; background: rgba(46, 125, 50, 0.1);">
+                <i class="fa-solid fa-chart-line text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success">Awaiting Environmental Inputs</h4>
+            <p class="text-muted text-center" style="max-width: 400px;">
+                Enter crop type, acreage size, and atmospheric conditions on the left to run our XGBoost yield regression.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function speakYieldForecast() {
+        const crop = "{{ result.inputs.crop if result else '' }}";
+        const yieldVal = "{{ result.yield_per_hectare if result else '' }}";
+        const totalVal = "{{ result.total_yield if result else '' }}";
+        const potential = "{{ result.yield_potential_score if result else '' }}";
+        
+        let text = `Yield forecast for ${crop} is ${yieldVal} tons per hectare, giving a total production of ${totalVal} tons. The estimated yield potential score is ${potential} percent.`;
+        
+        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
+        let audio = new Audio(audioUrl);
+        audio.play();
+    }
+</script>
+{% endblock %}

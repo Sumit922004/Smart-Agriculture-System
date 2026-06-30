@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Weather Analysis - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Current Location Select/Search -->
+    <div class="col-md-4">
+        <div class="card prediction-form-card p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-cloud-sun-rain text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Weather Station</h4>
+            </div>
+            <p class="text-muted small">Enter your district or city to pull current weather reports, rainfall projections, and agricultural risk warnings.</p>
+            
+            <form action="{{ url_for('weather_analysis') }}" method="POST" class="mt-2">
+                <div class="mb-3">
+                    <label for="location" class="form-label small fw-semibold">City or Farming District</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-secondary"><i class="fa-solid fa-location-dot"></i></span>
+                        <input type="text" class="form-control border-start-0 bg-light" id="location" name="location" value="{{ location }}" placeholder="Delhi, Punjab, Pune..." required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2.5">
+                    Query Weather Station <i class="fa-solid fa-cloud-showers-water ms-1"></i>
+                </button>
+            </form>
+            
+            <div class="border-top mt-4 pt-3 text-muted small">
+                <strong>Agronomy Note:</strong> Temperature, humidity, and rainfall rates dictate crop growth speed and directly trigger plant disease outbreaks. Keeping track of forecasts helps schedule irrigation and spray plans.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: Weather Display -->
+    <div class="col-md-8">
+        <!-- Main Weather Highlight -->
+        <div class="weather-main-card mb-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-uppercase tracking-wider fw-bold text-white-50">Current Weather</span>
+                    <h1 class="display-3 fw-bold mb-0">{{ weather.temp }}°C</h1>
+                    <h3 class="fw-semibold mb-2">{{ weather.city }}</h3>
+                    <p class="mb-0 text-white-50"><i class="fa-solid fa-circle-info"></i> {{ weather.description }}</p>
+                </div>
+                <div class="d-flex flex-column align-items-center">
+                    <!-- Display weather icon -->
+                    <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@4x.png" alt="Weather Icon" style="width: 120px; height: 120px; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.15));">
+                </div>
+            </div>
+            
+            <!-- Indicators Row -->
+            <div class="row g-3 mt-3">
+                <div class="col-6 col-sm-4">
+                    <div class="weather-indicator-box">
+                        <i class="fa-solid fa-droplet text-white fs-3 d-block mb-1"></i>
+                        <small class="d-block text-white-50">Humidity</small>
+                        <strong class="fs-5 text-white">{{ weather.humidity }}%</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                    <div class="weather-indicator-box">
+                        <i class="fa-solid fa-wind text-white fs-3 d-block mb-1"></i>
+                        <small class="d-block text-white-50">Wind Speed</small>
+                        <strong class="fs-5 text-white">{{ weather.wind_speed }} km/h</strong>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-4">
+                    <div class="weather-indicator-box h-100 d-flex flex-column justify-content-center">
+                        <i class="fa-solid fa-cloud-showers-heavy text-white fs-3 d-block mb-1"></i>
+                        <small class="d-block text-white-50">Rain Prediction</small>
+                        <strong class="text-white small fw-bold" style="line-height: 1;">{{ weather.rain_prediction }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Agricultural Risk Alerts -->
+        <div class="card border-0 shadow-sm p-4" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-success mb-0"><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Climate Hazards & Crop Safety</h5>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakWeatherAdvice()"><i class="fa-solid fa-volume-high me-1"></i> Speak Warning</button>
+            </div>
+            
+            <div class="alert {% if 'HEAT' in weather.alert or 'FUNGI' in weather.alert %}alert-warning border-start border-warning border-4{% else %}alert-success border-start border-success border-4{% endif %} border-0 p-3 mb-0" role="alert">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="fa-solid {% if 'HEAT' in weather.alert or 'FUNGI' in weather.alert %}fa-triangle-exclamation text-warning{% else %}fa-circle-check text-success{% endif %} fs-4 mt-0.5"></i>
+                    <div>
+                        <h6 class="fw-bold mb-1">Agronomy Alert Status</h6>
+                        <p class="mb-0 small text-dark">{{ weather.alert }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4 text-black-50">
+            
+            <h6 class="fw-bold text-secondary mb-2">Recommended Protective Actions:</h6>
+            <ul class="small mb-0 text-secondary pl-3">
+                {% if 'HEAT' in weather.alert %}
+                <li class="mb-1"><strong>Irrigation scheduling</strong>: Conduct deep watering during cooler dawn or evening hours to reduce root evaporation rates.</li>
+                <li class="mb-1"><strong>Soil mulching</strong>: Lay crop residues, hay, or mulch sheets around plants to retain soil humidity.</li>
+                {% elif 'FUNGI' in weather.alert %}
+                <li class="mb-1"><strong>Foliar inspections</strong>: Examine lower tomato and potato branches for target blight markings daily.</li>
+                <li class="mb-1"><strong>Fungicide schedule</strong>: Spray protective copper soaps or neem solutions before expected showers wash pathogens across fields.</li>
+                {% else %}
+                <li class="mb-1"><strong>General operations</strong>: Conditions are balanced. Ideal timeframe for fertilizer top-dressing or mechanical weeding.</li>
+                <li class="mb-1"><strong>Irrigation</strong>: Follow default crop-specific watering schedules based on soil dampness.</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function speakWeatherAdvice() {
+        const city = "{{ weather.city }}";
+        const temp = "{{ weather.temp }}";
+        const desc = "{{ weather.description }}";
+        const alertText = "{{ weather.alert }}";
+        
+        let text = `Weather report for ${city}. Current temperature is ${temp} degrees celsius with ${desc}. `;
+        text += `Agronomy alert status is: ${alertText}. `;
+        
+        if (alertText.includes('HEAT')) {
+            text += "Recommended protective actions: Schedule deep watering during cooler dawn or evening hours to reduce root evaporation rates. Lay crop residues, hay, or mulch sheets around plants to retain soil humidity.";
+        } else if (alertText.includes('FUNGI')) {
+            text += "Recommended protective actions: Examine lower tomato and potato branches for target blight markings daily. Spray protective copper soaps or neem solutions before expected showers wash pathogens across fields.";
+        } else {
+            text += "Conditions are balanced. Ideal timeframe for fertilizer top-dressing or mechanical weeding. Follow default crop-specific watering schedules based on soil dampness.";
+        }
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+    }
+</script>
+{% endblock %}
