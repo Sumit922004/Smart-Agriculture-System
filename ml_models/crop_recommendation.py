@@ -2,7 +2,11 @@ import os
 import joblib
 import numpy as np
 
-# Ideal growing conditions for 22 crops (standard Crop Recommendation dataset classes)
+# Reference growing ranges used for explanations and yield advice. The first 22
+# are the classes of the real "Crop Recommendation Dataset" that the soil-only
+# model (crop_recommendation_model.joblib) is trained on. The last 5 are
+# agronomic reference values only; they are not in that model -- with a farm
+# location, crop_suitability.py ranks them (and 35 others) from real district data.
 # Format: (Min, Max) for N, P, K, Temp, Humidity, pH, Rainfall
 CROP_IDEAL_CONDITIONS = {
     'rice': {'N': (60, 100), 'P': (35, 60), 'K': (35, 45), 'temp': (20, 30), 'humidity': (80, 95), 'ph': (5.5, 7.0), 'rainfall': (150, 300)},
@@ -26,7 +30,22 @@ CROP_IDEAL_CONDITIONS = {
     'coconut': {'N': (0, 40), 'P': (5, 30), 'K': (25, 35), 'temp': (25, 30), 'humidity': (90, 99), 'ph': (5.5, 6.5), 'rainfall': (130, 225)},
     'cotton': {'N': (100, 140), 'P': (35, 60), 'K': (15, 25), 'temp': (22, 26), 'humidity': (75, 85), 'ph': (5.8, 8.0), 'rainfall': (60, 100)},
     'jute': {'N': (60, 100), 'P': (35, 60), 'K': (35, 45), 'temp': (23, 27), 'humidity': (70, 90), 'ph': (6.0, 7.0), 'rainfall': (150, 200)},
-    'coffee': {'N': (80, 120), 'P': (15, 40), 'K': (25, 35), 'temp': (23, 28), 'humidity': (50, 65), 'ph': (6.0, 8.0), 'rainfall': (110, 200)}
+    'coffee': {'N': (80, 120), 'P': (15, 40), 'K': (25, 35), 'temp': (23, 28), 'humidity': (50, 65), 'ph': (6.0, 8.0), 'rainfall': (110, 200)},
+
+    # -- Reference ranges only (not in the soil-only model; see note above) --
+    'wheat': {'N': (50, 120), 'P': (40, 60), 'K': (30, 50), 'temp': (10, 25), 'humidity': (50, 70), 'ph': (6.0, 7.5), 'rainfall': (75, 100)},
+    'sugarcane': {'N': (100, 150), 'P': (40, 70), 'K': (100, 150), 'temp': (21, 32), 'humidity': (65, 85), 'ph': (6.0, 7.5), 'rainfall': (150, 250)},
+    'tobacco': {'N': (40, 80), 'P': (30, 50), 'K': (60, 100), 'temp': (20, 30), 'humidity': (60, 80), 'ph': (5.5, 6.5), 'rainfall': (60, 100)},
+    'barley': {'N': (40, 80), 'P': (30, 50), 'K': (20, 40), 'temp': (12, 25), 'humidity': (50, 65), 'ph': (6.0, 7.5), 'rainfall': (60, 100)},
+    'groundnut': {'N': (10, 40), 'P': (40, 60), 'K': (40, 60), 'temp': (25, 35), 'humidity': (50, 75), 'ph': (6.0, 7.0), 'rainfall': (75, 125)}
+}
+
+# The 22 crops the soil-only model is trained on (real records).
+REAL_DATA_CROPS = {
+    'rice', 'maize', 'chickpea', 'kidneybeans', 'pigeonpeas', 'mothbeans',
+    'mungbean', 'blackgram', 'lentil', 'pomegranate', 'banana', 'mango',
+    'grapes', 'watermelon', 'muskmelon', 'apple', 'orange', 'papaya',
+    'coconut', 'cotton', 'jute', 'coffee'
 }
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), 'saved_models', 'crop_recommendation_model.joblib')
@@ -71,13 +90,13 @@ def generate_crop_explanation(crop_name, inputs):
     crop_title = crop_name.capitalize()
     
     if len(matches) >= 5:
-        explanation = f"**Excellent Suitability**: {crop_title} is highly recommended because almost all parameters align perfectly: " + "; ".join(matches[:4]) + "."
+        explanation = f"<strong>Excellent Suitability</strong>: {crop_title} is highly recommended because almost all parameters align perfectly: " + "; ".join(matches[:4]) + "."
     elif len(matches) >= 3:
-        explanation = f"**Good Suitability**: {crop_title} matches your conditions well. Specifically, " + ", ".join(matches[:3]) + "."
+        explanation = f"<strong>Good Suitability</strong>: {crop_title} matches your conditions well. Specifically, " + ", ".join(matches[:3]) + "."
         if slight_mismatch:
             explanation += " Additionally, " + ", ".join(slight_mismatch[:2]) + "."
     else:
-        explanation = f"**Moderate Suitability**: {crop_title} shows viability, supported by " + ", ".join(matches) + f". Minor soil or irrigation adjustments may be needed."
+        explanation = f"<strong>Moderate Suitability</strong>: {crop_title} shows viability, supported by " + ", ".join(matches) + f". Minor soil or irrigation adjustments may be needed."
         
     return explanation
 

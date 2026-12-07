@@ -1,0 +1,165 @@
+{
+  "trained_on": "Govt. of India district crop statistics + NASA POWER weather",
+  "rows": 179909,
+  "districts": 644,
+  "years": [
+    1997,
+    2015
+  ],
+  "overall_median_error_pct": 21.3,
+  "baseline_median_error_pct": 36.1,
+  "validation": "grouped 5-fold by district (unseen districts)",
+  "per_crop": {
+    "bajra": {
+      "rows": 5322,
+      "median_error_pct": 21.8,
+      "baseline_error_pct": 38.8
+    },
+    "banana": {
+      "rows": 3098,
+      "median_error_pct": 19.2,
+      "baseline_error_pct": 50.9
+    },
+    "barley": {
+      "rows": 4061,
+      "median_error_pct": 16.1,
+      "baseline_error_pct": 35.5
+    },
+    "blackgram": {
+      "rows": 9608,
+      "median_error_pct": 21.1,
+      "baseline_error_pct": 32.9
+    },
+    "castor": {
+      "rows": 3241,
+      "median_error_pct": 28.0,
+      "baseline_error_pct": 43.3
+    },
+    "chickpea": {
+      "rows": 7092,
+      "median_error_pct": 19.4,
+      "baseline_error_pct": 25.9
+    },
+    "chilli": {
+      "rows": 6375,
+      "median_error_pct": 24.1,
+      "baseline_error_pct": 40.7
+    },
+    "cotton": {
+      "rows": 4305,
+      "median_error_pct": 31.8,
+      "baseline_error_pct": 49.0
+    },
+    "groundnut": {
+      "rows": 8656,
+      "median_error_pct": 21.7,
+      "baseline_error_pct": 29.2
+    },
+    "jowar": {
+      "rows": 6859,
+      "median_error_pct": 24.8,
+      "baseline_error_pct": 30.0
+    },
+    "jute": {
+      "rows": 1282,
+      "median_error_pct": 18.9,
+      "baseline_error_pct": 21.9
+    },
+    "lentil": {
+      "rows": 4114,
+      "median_error_pct": 19.8,
+      "baseline_error_pct": 28.4
+    },
+    "linseed": {
+      "rows": 4333,
+      "median_error_pct": 19.8,
+      "baseline_error_pct": 37.4
+    },
+    "maize": {
+      "rows": 13671,
+      "median_error_pct": 22.5,
+      "baseline_error_pct": 37.1
+    },
+    "mothbeans": {
+      "rows": 744,
+      "median_error_pct": 34.4,
+      "baseline_error_pct": 39.7
+    },
+    "mungbean": {
+      "rows": 9919,
+      "median_error_pct": 22.6,
+      "baseline_error_pct": 35.1
+    },
+    "mustard": {
+      "rows": 7456,
+      "median_error_pct": 21.7,
+      "baseline_error_pct": 38.1
+    },
+    "onion": {
+      "rows": 6941,
+      "median_error_pct": 19.4,
+      "baseline_error_pct": 41.4
+    },
+    "papaya": {
+      "rows": 412,
+      "median_error_pct": 29.3,
+      "baseline_error_pct": 67.7
+    },
+    "pigeonpeas": {
+      "rows": 7372,
+      "median_error_pct": 21.6,
+      "baseline_error_pct": 28.8
+    },
+    "potato": {
+      "rows": 6883,
+      "median_error_pct": 22.8,
+      "baseline_error_pct": 43.0
+    },
+    "ragi": {
+      "rows": 4103,
+      "median_error_pct": 21.1,
+      "baseline_error_pct": 38.3
+    },
+    "rice": {
+      "rows": 14938,
+      "median_error_pct": 19.7,
+      "baseline_error_pct": 31.2
+    },
+    "sesamum": {
+      "rows": 8667,
+      "median_error_pct": 24.9,
+      "baseline_error_pct": 44.4
+    },
+    "soybean": {
+      "rows": 3146,
+      "median_error_pct": 22.2,
+      "baseline_error_pct": 26.7
+    },
+    "sugarcane": {
+      "rows": 7234,
+      "median_error_pct": 15.6,
+      "baseline_error_pct": 28.7
+    },
+    "sunflower": {
+      "rows": 5460,
+      "median_error_pct": 20.6,
+      "baseline_error_pct": 44.0
+    },
+    "tobacco": {
+      "rows": 2634,
+      "median_error_pct": 28.5,
+      "baseline_error_pct": 62.6
+    },
+    "turmeric": {
+      "rows": 4158,
+      "median_error_pct": 24.2,
+      "baseline_error_pct": 62.5
+    },
+    "wheat": {
+      "rows": 7825,
+      "median_error_pct": 16.0,
+      "baseline_error_pct": 36.1
+    }
+  },
+  "updated": "2026-10-27 09:44:41"
+}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Government Schemes - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card prediction-form-card p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-landmark text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Government Schemes</h4>
+            </div>
+            <p class="text-muted small">Answer a few questions to see which central government schemes you can likely apply for. Your answers are not saved.</p>
+
+            <form action="{{ url_for('schemes') }}" method="GET">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold d-block">Your farmland</label>
+                    {% set land = answers.land if answers else 'own' %}
+                    {% for value, text in [('own', 'I own farmland (in my name)'), ('tenant', 'I farm rented / shared land'), ('none', 'I have no farmland')] %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="land" id="land-{{ value }}" value="{{ value }}" {% if land == value %}checked{% endif %}>
+                        <label class="form-check-label small" for="land-{{ value }}">{{ text }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold" for="acres">Land (acres)</label>
+                        <input type="number" class="form-control bg-light" id="acres" name="acres" min="0" step="0.1" value="{{ answers.acres if answers and answers.acres is not none else '' }}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold" for="age">Your age</label>
+                        <input type="number" class="form-control bg-light" id="age" name="age" min="10" max="110" value="{{ answers.age if answers and answers.age is not none else '' }}">
+                    </div>
+                </div>
+                {% for name, text in [('tax', 'Did anyone in your family pay income tax last year?'), ('govt', 'Government job, pension of ₹10,000+ a month, or practising doctor / engineer / lawyer / CA?'), ('social', 'Member of NPS, ESIC or EPFO (PF)?')] %}
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold d-block mb-1">{{ text }}</label>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="{{ name }}" id="{{ name }}-no" value="no" {% if not answers or not answers[name] %}checked{% endif %}>
+                        <label class="btn btn-outline-success" for="{{ name }}-no">No</label>
+                        <input type="radio" class="btn-check" name="{{ name }}" id="{{ name }}-yes" value="yes" {% if answers and answers[name] %}checked{% endif %}>
+                        <label class="btn btn-outline-success" for="{{ name }}-yes">Yes</label>
+                    </div>
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 py-2.5 mt-3">Check my schemes <i class="fa-solid fa-magnifying-glass ms-1"></i></button>
+            </form>
+
+            <div class="alert alert-warning border-0 small mt-4 mb-0">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i><strong>Beware of fraud.</strong> Government schemes do not charge a fee to register.
+                Apply only on official <strong>.gov.in</strong> / <strong>.nic.in</strong> websites, at your bank, a Common Service Centre or the agriculture office.
+                Never share an OTP with anyone who calls you.
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        {% if answered %}
+        {% set yes = schemes|selectattr('verdict', 'equalto', 'yes')|list %}
+        {% set maybe = schemes|selectattr('verdict', 'equalto', 'maybe')|list %}
+        <div class="alert alert-success border-0">
+            <strong>You can likely apply for {{ yes|length }} scheme(s){% if maybe %}, and {{ maybe|length }} more may fit (check with the office){% endif %}.</strong>
+            <div class="small">This is a guide, not a final decision: the office that runs each scheme checks your documents.</div>
+        </div>
+        {% endif %}
+
+        {% for s in schemes %}
+        <div class="card border-0 shadow-sm p-4 mb-3 {% if s.verdict == 'no' %}opacity-75{% endif %}" style="border-radius: var(--border-radius);" id="scheme-{{ s.key }}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <span class="badge bg-success-subtle text-success mb-1"><i class="fa-solid {{ s.icon }} me-1"></i>{{ s.tag }}</span>
+                    <h5 class="fw-bold mb-1">{{ s.name }}</h5>
+                    {% if s.verdict is defined %}
+                    <div class="small fw-semibold {% if s.verdict == 'yes' %}text-success{% elif s.verdict == 'maybe' %}text-warning{% else %}text-muted{% endif %}">
+                        <i class="fa-solid {% if s.verdict == 'yes' %}fa-circle-check{% elif s.verdict == 'maybe' %}fa-circle-question{% else %}fa-circle-xmark{% endif %} me-1"></i>
+                        {% if s.verdict == 'yes' %}You can likely apply.{% elif s.verdict == 'maybe' %}May fit, check with the office.{% else %}Probably not for you.{% endif %}
+                        <span class="fw-normal">{{ s.reason }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <button type="button" class="btn btn-outline-success btn-sm text-nowrap" data-listen="#scheme-{{ s.key }}" title="Listen" aria-label="Listen"><i class="fa-solid fa-volume-high"></i></button>
+            </div>
+
+            <div class="row g-3 mt-1 small">
+                <div class="col-md-6">
+                    <div class="fw-semibold text-secondary">What you get</div>
+                    <ul class="ps-3 mb-2">{% for g in s.gives %}<li>{{ g }}</li>{% endfor %}</ul>
+                    <div class="fw-semibold text-secondary">Who can apply</div>
+                    <ul class="ps-3 mb-0">{% for w in s.who %}<li>{{ w }}</li>{% endfor %}</ul>
+                </div>
+                <div class="col-md-6">
+                    <div class="fw-semibold text-secondary">How to apply</div>
+                    <ol class="ps-3 mb-2">{% for h in s.how %}<li>{{ h }}</li>{% endfor %}</ol>
+                    <div class="fw-semibold text-secondary">Documents</div>
+                    <p class="mb-2">{{ s.docs|join(' · ') }}</p>
+                    {% if s.note %}<p class="text-muted mb-2"><i class="fa-solid fa-circle-info me-1"></i>{{ s.note }}</p>{% endif %}
+                </div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-2 mt-1 small no-listen">
+                <span><i class="fa-solid fa-phone me-1 text-success"></i><span class="notranslate">{{ s.contact }}</span></span>
+                <span class="text-muted">
+                    <a href="{{ s.url }}" target="_blank" rel="noopener" class="notranslate">{{ s.url.split('//')[1].rstrip('/') }}</a>
+                    · checked {{ checked }} on <a href="{{ s.source }}" target="_blank" rel="noopener">the official page</a>
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+
+        <p class="small text-muted">Your state also has its own schemes (for example for tenant farmers, seeds or crop loss). Ask your Block or District
+            Agriculture Office, or call the Kisan Call Centre, <a href="tel:18001801551" class="notranslate">1800-180-1551</a> (free, in local languages).</p>
+    </div>
+</div>
+{% endblock %}

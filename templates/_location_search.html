@@ -1,0 +1,28 @@
+{# Type-ahead place search. Set before including: ls_lat, ls_lng (CSS selectors of the
+   inputs to fill); optional ls_input_name, ls_input_id, ls_value, ls_label,
+   ls_required, ls_clear_on_type, ls_autosubmit, ls_gps. #}
+<style>
+    .loc-search-list { position: absolute; left: 0; right: 0; z-index: 2000; max-height: 260px; overflow-y: auto; margin-top: 2px; border-radius: 10px; }
+    .loc-search-list li { cursor: pointer; }
+    .loc-search-list li.active { background: #e8f3ec; }
+</style>
+<div class="loc-search position-relative mb-2" data-lat="{{ ls_lat }}" data-lng="{{ ls_lng }}"
+     {% if ls_clear_on_type %}data-clear-on-type="1"{% endif %} {% if ls_autosubmit %}data-autosubmit="1"{% endif %}>
+    <label class="form-label small fw-semibold text-success mb-1" {% if ls_input_id %}for="{{ ls_input_id }}"{% endif %}>
+        <i class="fa-solid fa-magnifying-glass-location me-1"></i> {{ ls_label or 'Search your village, town or district' }}
+    </label>
+    <div class="input-group input-group-sm">
+        <input type="text" class="form-control loc-search-input" autocomplete="off" spellcheck="false"
+               {% if ls_input_id %}id="{{ ls_input_id }}"{% endif %} {% if ls_input_name %}name="{{ ls_input_name }}"{% endif %}
+               value="{{ ls_value or '' }}" {% if ls_required %}required{% endif %}
+               placeholder="Start typing your village or town name" role="combobox" aria-expanded="false" aria-autocomplete="list">
+        {% if ls_gps != false %}
+        <button type="button" class="btn btn-outline-success loc-search-gps" title="Use my current location" aria-label="Use my current location">
+            <i class="fa-solid fa-location-crosshairs"></i>
+        </button>
+        {% endif %}
+    </div>
+    <ul class="loc-search-list list-group shadow" role="listbox" hidden></ul>
+    <div class="loc-search-status small mt-1 text-muted"></div>
+</div>
+<script src="{{ url_for('static', filename='js/location-search.js') }}?v=3"></script>

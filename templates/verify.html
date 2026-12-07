@@ -125,8 +125,29 @@
                         <small class="text-secondary">Target Season: {{ out.month_name }} {{ out.year }}</small>
                     </div>
                     
-                    {% if out.arbitrage %}
-                    <h6 class="fw-bold text-secondary mt-3 mb-2">Verified APMC Mandi Comparison</h6>
+                    {% if out.best_mandis and out.best_mandis.rows %}
+                    <h6 class="fw-bold text-secondary mt-3 mb-2">Nearby Mandi Comparison (real prices, as reported on the day)</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm small mb-0">
+                            <thead class="table-success">
+                                <tr><th>Mandi</th><th>Distance</th><th>Price/q</th><th>Fuel</th><th>Take-home</th><th>Price date</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for m in out.best_mandis.rows %}
+                                <tr>
+                                    <td>{{ m.market }} ({{ m.district }})</td>
+                                    <td>~{{ m.km }} km</td>
+                                    <td>₹{{ m.price }}</td>
+                                    <td class="text-danger">-₹{{ m.fuel_cost }}</td>
+                                    <td class="fw-bold text-success">₹{{ m.net }}</td>
+                                    <td>{{ m.date }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% elif out.arbitrage %}
+                    <h6 class="fw-bold text-secondary mt-3 mb-2">Mandi Comparison (illustrative example, not real mandis)</h6>
                     <div class="table-responsive">
                         <table class="table table-bordered table-sm small mb-0">
                             <thead class="table-success">

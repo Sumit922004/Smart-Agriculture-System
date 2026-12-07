@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Crop Insurance Calculator - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Input Form Card -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4 h-100">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-shield-heart text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">PMFBY Insurance Estimator</h4>
+            </div>
+            <p class="text-muted small">Estimate your Pradhan Mantri Fasal Bima Yojana (PMFBY) crop insurance premium — your capped share and the government subsidy that covers the rest.</p>
+
+            <form action="{{ url_for('insurance_calculator') }}" method="POST" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <!-- Crop selection -->
+                <div class="mb-3">
+                    <label for="crop" class="form-label small fw-semibold">Crop</label>
+                    <select class="form-select bg-light" id="crop" name="crop" required>
+                        <option value="" disabled {% if not inputs %}selected{% endif %}>Select Crop</option>
+                        {% for c in crops %}
+                        <option value="{{ c }}" {% if inputs and inputs.crop.lower() == c.lower() %}selected{% endif %}>{{ c.capitalize() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Season selection -->
+                <div class="mb-3">
+                    <label for="season" class="form-label small fw-semibold">Sowing Season</label>
+                    <select class="form-select bg-light" id="season" name="season" required>
+                        <option value="" disabled {% if not inputs %}selected{% endif %}>Select Season</option>
+                        <option value="kharif" {% if inputs and inputs.season.lower() == 'kharif' %}selected{% endif %}>Kharif (Monsoon sown)</option>
+                        <option value="rabi" {% if inputs and inputs.season.lower() == 'rabi' %}selected{% endif %}>Rabi (Winter sown)</option>
+                    </select>
+                    <small class="text-muted">Commercial/horticultural crops are automatically rated at their own 5% cap regardless of season.</small>
+                </div>
+
+                <!-- Area -->
+                <div class="mb-4">
+                    <label for="area" class="form-label small fw-semibold">Land Area (hectares)</label>
+                    <div class="voice-input-container">
+                        <input type="number" step="any" min="0.1" class="form-control pe-5" id="area" name="area" value="{{ inputs.area if inputs else 1.0 }}" required>
+                        <button type="button" class="voice-btn" onclick="startVoiceInput('area')"><i class="fa-solid fa-microphone"></i></button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2.5">
+                    Estimate Premium <i class="fa-solid fa-calculator ms-1"></i>
+                </button>
+            </form>
+
+            <div class="border-top mt-4 pt-3 text-muted small">
+                <strong>Note:</strong> Sum Insured here is approximated from typical yield &times; market price, for illustration only. Your bank or insurer uses the official state-notified Scale of Finance for the exact figure.
+            </div>
+        </div>
+    </div>
+
+    <!-- Output Card -->
+    <div class="col-lg-7">
+        {% if result %}
+        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-success mb-0">Premium Breakdown</h4>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakInsurance(this)"><i class="fa-solid fa-volume-high me-1"></i> Listen</button>
+            </div>
+
+            <!-- Primary summary card -->
+            <div class="card border-0 bg-success text-white p-4 mb-4 text-center shadow-sm" style="border-radius: var(--border-radius); background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;">
+                <span class="d-block text-white-50 small text-uppercase fw-bold tracking-wider mb-1">Your Premium Share</span>
+                <h1 class="display-4 fw-extrabold mb-2" style="font-weight: 800;">₹{{ result.farmer_premium }}</h1>
+                <div class="badge bg-white text-success px-3 py-1.5 fw-bold rounded-pill">
+                    {{ result.category }} &middot; {{ result.farmer_premium_rate_pct }}% cap
+                </div>
+            </div>
+
+            <p class="text-muted small mb-4">
+                For <strong>{{ result.crop }}</strong> over <strong>{{ result.area_hectares }} hectare(s)</strong> ({{ result.season }} season),
+                with an estimated Sum Insured of <strong>₹{{ result.sum_insured }}</strong> (₹{{ result.sum_insured_per_ha }} / hectare).
+            </p>
+
+            <!-- Breakdown -->
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-sack-dollar me-1"></i> Sum Insured</h6>
+                        <p class="small mb-0 text-dark fw-bold">₹{{ result.sum_insured }}</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-hand-holding-dollar me-1"></i> Your Premium ({{ result.farmer_premium_rate_pct }}%)</h6>
+                        <p class="small mb-0 text-dark fw-bold">₹{{ result.farmer_premium }}</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-file-invoice-dollar me-1"></i> Total Actuarial Premium</h6>
+                        <p class="small mb-0 text-dark fw-bold">₹{{ result.actuarial_premium }} <span class="text-muted fw-normal">({{ result.actuarial_premium_rate_pct }}% est.)</span></p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100">
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-landmark me-1"></i> Government Subsidy</h6>
+                        <p class="small mb-0 text-dark fw-bold">₹{{ result.government_subsidy }} <span class="text-muted fw-normal">({{ result.subsidy_pct_of_actuarial }}% of premium)</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-success border-0 bg-light p-3 mb-0" style="border-left: 4px solid var(--primary-color) !important;">
+                <h6 class="fw-bold text-success"><i class="fa-solid fa-circle-info me-1"></i> How PMFBY splits the cost:</h6>
+                <p class="mb-0 small text-dark">You pay a capped share of the Sum Insured — 2% for Kharif crops, 1.5% for Rabi crops, and 5% for commercial/horticultural crops. The Central and State governments split the remaining actuarial premium between them, so your protection cost stays predictable regardless of the real insurance risk.</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center"
+             style="border-radius: var(--border-radius); min-height: 400px; background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mb-3" style="width: 70px; height: 70px; font-size: 2.2rem; background: rgba(46, 125, 50, 0.1);">
+                <i class="fa-solid fa-shield-heart text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success">Awaiting Crop Details</h4>
+            <p class="text-muted text-center" style="max-width: 400px;">
+                Select your crop, season, and land area on the left to estimate your PMFBY insurance premium and government subsidy share.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function speakInsurance(btn) {
+        const crop = "{{ result.crop if result else '' }}";
+        const premium = "{{ result.farmer_premium if result else '' }}";
+        const sumInsured = "{{ result.sum_insured if result else '' }}";
+        const subsidy = "{{ result.government_subsidy if result else '' }}";
+        const category = "{{ result.category if result else '' }}";
+
+        let text = `For ${crop}, a ${category}, the estimated sum insured is rupees ${sumInsured}. `;
+        text += `Your premium share is rupees ${premium}. The government subsidy covers rupees ${subsidy} of the total premium.`;
+
+        speakText(text, btn);
+    }
+</script>
+{% endblock %}

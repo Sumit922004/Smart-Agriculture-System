@@ -1,0 +1,206 @@
+{
+  "trained_on": "Real mandi (wholesale) prices, data.gov.in / Agmarknet, all-India monthly median, 2015-2026-10",
+  "crops": [
+    "apple",
+    "banana",
+    "barley",
+    "blackgram",
+    "chickpea",
+    "coconut",
+    "cotton",
+    "grapes",
+    "groundnut",
+    "jute",
+    "lentil",
+    "maize",
+    "mango",
+    "mothbeans",
+    "mungbean",
+    "muskmelon",
+    "onion",
+    "orange",
+    "papaya",
+    "pigeonpeas",
+    "pomegranate",
+    "potato",
+    "rice",
+    "watermelon",
+    "wheat"
+  ],
+  "regions": 1,
+  "latest_month": "2026-10",
+  "test_period": "2024-03 onward (not used in training or method choice)",
+  "results": {
+    "h1": {
+      "ours_mae_pct": 9.54,
+      "no_change_mae_pct": 10.07,
+      "last_year_mae_pct": 11.46,
+      "n": 744
+    },
+    "h3": {
+      "ours_mae_pct": 15.49,
+      "no_change_mae_pct": 19.41,
+      "last_year_mae_pct": 18.78,
+      "n": 694
+    },
+    "h6": {
+      "ours_mae_pct": 19.43,
+      "no_change_mae_pct": 25.54,
+      "last_year_mae_pct": 26.74,
+      "n": 623
+    }
+  },
+  "per_crop_h3": {
+    "apple": {
+      "method_h3": "model",
+      "ours_mae_pct": 17.2,
+      "no_change_mae_pct": 30.2,
+      "direction": 0.83
+    },
+    "banana": {
+      "method_h3": "model",
+      "ours_mae_pct": 15.1,
+      "no_change_mae_pct": 13.7,
+      "direction": 0.56
+    },
+    "barley": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 7.9,
+      "no_change_mae_pct": 7.9,
+      "direction": null
+    },
+    "blackgram": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 12.5,
+      "no_change_mae_pct": 12.5,
+      "direction": null
+    },
+    "chickpea": {
+      "method_h3": "model",
+      "ours_mae_pct": 7.2,
+      "no_change_mae_pct": 8.9,
+      "direction": 0.68
+    },
+    "coconut": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 16.8,
+      "no_change_mae_pct": 16.8,
+      "direction": null
+    },
+    "cotton": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 4.2,
+      "no_change_mae_pct": 4.2,
+      "direction": null
+    },
+    "grapes": {
+      "method_h3": "model",
+      "ours_mae_pct": 17.1,
+      "no_change_mae_pct": 24.5,
+      "direction": 0.81
+    },
+    "groundnut": {
+      "method_h3": "model",
+      "ours_mae_pct": 7.3,
+      "no_change_mae_pct": 6.9,
+      "direction": 0.63
+    },
+    "jute": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 12.9,
+      "no_change_mae_pct": 12.9,
+      "direction": null
+    },
+    "lentil": {
+      "method_h3": "model",
+      "ours_mae_pct": 6.0,
+      "no_change_mae_pct": 7.0,
+      "direction": 0.8
+    },
+    "maize": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 10.7,
+      "no_change_mae_pct": 10.7,
+      "direction": null
+    },
+    "mango": {
+      "method_h3": "model",
+      "ours_mae_pct": 20.2,
+      "no_change_mae_pct": 43.4,
+      "direction": 0.83
+    },
+    "mothbeans": {
+      "method_h3": "model",
+      "ours_mae_pct": 8.6,
+      "no_change_mae_pct": 6.9,
+      "direction": 0.5
+    },
+    "mungbean": {
+      "method_h3": "model",
+      "ours_mae_pct": 7.7,
+      "no_change_mae_pct": 9.2,
+      "direction": 0.68
+    },
+    "muskmelon": {
+      "method_h3": "model",
+      "ours_mae_pct": 25.6,
+      "no_change_mae_pct": 52.9,
+      "direction": 0.86
+    },
+    "onion": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 44.2,
+      "no_change_mae_pct": 44.2,
+      "direction": null
+    },
+    "orange": {
+      "method_h3": "model",
+      "ours_mae_pct": 46.5,
+      "no_change_mae_pct": 48.3,
+      "direction": 0.56
+    },
+    "papaya": {
+      "method_h3": "model",
+      "ours_mae_pct": 8.2,
+      "no_change_mae_pct": 7.4,
+      "direction": 0.62
+    },
+    "pigeonpeas": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 9.6,
+      "no_change_mae_pct": 9.6,
+      "direction": null
+    },
+    "pomegranate": {
+      "method_h3": "model",
+      "ours_mae_pct": 23.0,
+      "no_change_mae_pct": 21.3,
+      "direction": 0.59
+    },
+    "potato": {
+      "method_h3": "model",
+      "ours_mae_pct": 25.2,
+      "no_change_mae_pct": 24.5,
+      "direction": 0.7
+    },
+    "rice": {
+      "method_h3": "model",
+      "ours_mae_pct": 3.2,
+      "no_change_mae_pct": 3.9,
+      "direction": 0.84
+    },
+    "watermelon": {
+      "method_h3": "model",
+      "ours_mae_pct": 17.7,
+      "no_change_mae_pct": 39.5,
+      "direction": 0.82
+    },
+    "wheat": {
+      "method_h3": "no_change",
+      "ours_mae_pct": 5.9,
+      "no_change_mae_pct": 5.9,
+      "direction": null
+    }
+  },
+  "updated": "2026-10-27 22:01:35"
+}

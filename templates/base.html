@@ -1,8 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Read by every fetch()-based POST in this app (main.js, dashboard.html,
+         disease_map.html) and sent back as the X-CSRFToken header, since a
+         JSON fetch body can't carry the hidden-input CSRF field a normal
+         <form> uses. -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block title %}Smart Agriculture Prediction System{% endblock %}</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,96 +18,128 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom Style Sheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5">
+    <!-- PWA manifest & theme -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#2e7d32">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+    <!-- Language for voice input / read-aloud, and translated messages for JavaScript -->
+    <script>
+        window.APP_LANG = "{{ lang }}";
+        window.I18N = {{ js_i18n()|tojson if lang != 'en' else '{}' }};
+        window.T = function (s) { return (window.I18N && window.I18N[s]) || s; };
+    </script>
     {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% if current_user %}has-nav{% else %}public{% endif %}">
+{% set page_title = self.title()|replace(' - AgriSmart AI', '') %}
+
+{# ---------- one navigation link ---------- #}
+{% macro nav(endpoint, icon, label, prefix=none) -%}
+<a class="nav-link {% if (prefix and request.path.startswith(prefix)) or request.path == url_for(endpoint) %}active{% endif %}" href="{{ url_for(endpoint) }}">
+    <i class="fa-solid {{ icon }} fa-fw"></i><span>{{ label }}</span>
+</a>
+{%- endmacro %}
+
+{# ---------- language button (opens the picker) ---------- #}
+{% macro lang_button(extra='') -%}
+<button type="button" class="btn lang-btn {{ extra }}" data-bs-toggle="modal" data-bs-target="#langModal" aria-label="Change language / भाषा बदलें">
+    <i class="fa-solid fa-globe"></i>
+    <span class="notranslate">{{ languages[lang] }}</span>
+    <i class="fa-solid fa-chevron-down small opacity-75"></i>
+</button>
+{%- endmacro %}
 
     <div class="app-wrapper">
-        <!-- Sidebar Navigation -->
         {% if current_user %}
-        <nav class="sidebar">
-            <div class="d-flex align-items-center gap-2 mb-4">
-                <div class="bg-light text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                    <i class="fa-solid fa-leaf fs-5"></i>
-                </div>
-                <span class="fs-4 fw-bold sidebar-brand-text">AgriSmart AI</span>
+        <!-- Sidebar: fixed on large screens, slide-out menu on phones and tablets -->
+        <nav class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sideNav" aria-label="Main menu">
+            <div class="sidebar-head">
+                <a href="{{ url_for('dashboard') }}" class="brand text-decoration-none">
+                    <span class="brand-icon"><i class="fa-solid fa-leaf"></i></span>
+                    <span class="notranslate">AgriSmart AI</span>
+                </a>
+                <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sideNav" aria-label="Close"></button>
             </div>
-            
-            <hr class="text-white-50">
-            
-            <div class="nav flex-column nav-pills mt-2">
-                <a class="nav-link {% if request.path == url_for('dashboard') %}active{% endif %}" href="{{ url_for('dashboard') }}">
-                    <i class="fa-solid fa-chart-pie"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a class="nav-link {% if request.path == url_for('crop_recommendation') %}active{% endif %}" href="{{ url_for('crop_recommendation') }}">
-                    <i class="fa-solid fa-seedling"></i>
-                    <span>Crop Recommendation</span>
-                </a>
-                <a class="nav-link {% if request.path == url_for('fertilizer_recommendation') %}active{% endif %}" href="{{ url_for('fertilizer_recommendation') }}">
-                    <i class="fa-solid fa-flask"></i>
-                    <span>Fertilizer Guide</span>
-                </a>
-                <a class="nav-link {% if request.path == url_for('disease_prediction') %}active{% endif %}" href="{{ url_for('disease_prediction') }}">
-                    <i class="fa-solid fa-eye-dropper"></i>
-                    <span>Disease Predictor</span>
-                </a>
-                <a class="nav-link {% if request.path == url_for('yield_prediction') %}active{% endif %}" href="{{ url_for('yield_prediction') }}">
-                    <i class="fa-solid fa-wheat-awn"></i>
-                    <span>Yield Predictor</span>
-                </a>
-                <a class="nav-link {% if request.path == url_for('price_prediction') %}active{% endif %}" href="{{ url_for('price_prediction') }}">
-                    <i class="fa-solid fa-arrow-trend-up"></i>
-                    <span>Price Predictor</span>
-                </a>
-                <a class="nav-link {% if request.path == url_for('weather_analysis') %}active{% endif %}" href="{{ url_for('weather_analysis') }}">
-                    <i class="fa-solid fa-cloud-sun-rain"></i>
-                    <span>Weather Analysis</span>
-                </a>
-                <a class="nav-link {% if request.path == url_for('chatbot') %}active{% endif %}" href="{{ url_for('chatbot') }}">
-                    <i class="fa-solid fa-robot"></i>
-                    <span>AI Chat Assistant</span>
-                </a>
-                <a class="nav-link {% if request.path == url_for('history') %}active{% endif %}" href="{{ url_for('history') }}">
-                    <i class="fa-solid fa-history"></i>
-                    <span>Prediction History</span>
-                </a>
-            </div>
-            
-            <div class="mt-auto pt-3">
-                <!-- Multilingual Language Selector -->
-                <div class="px-2 mb-2">
-                    <label class="text-white-50 small d-block mb-1"><i class="fa-solid fa-language me-1"></i> Language / भाषा</label>
-                    <select class="form-select form-select-sm bg-dark text-white border-secondary" onchange="location = this.value;">
-                        <option value="/change-language/en" {% if session.get('lang', 'en') == 'en' %}selected{% endif %}>English</option>
-                        <option value="/change-language/hi" {% if session.get('lang', 'en') == 'hi' %}selected{% endif %}>हिन्दी (Hindi)</option>
-                        <option value="/change-language/kn" {% if session.get('lang', 'en') == 'kn' %}selected{% endif %}>ಕನ್ನಡ (Kannada)</option>
-                        <option value="/change-language/mr" {% if session.get('lang', 'en') == 'mr' %}selected{% endif %}>मराठी (Marathi)</option>
-                    </select>
+
+            <div class="sidebar-scroll">
+                <div class="nav flex-column">
+                    {{ nav('dashboard', 'fa-house', 'Dashboard') }}
+
+                    <div class="nav-section">Plan &amp; Grow</div>
+                    {{ nav('crop_recommendation', 'fa-seedling', 'Crop Recommendation') }}
+                    {{ nav('crop_profit', 'fa-scale-balanced', 'Which Crop Earns Most') }}
+                    {{ nav('crop_calendar', 'fa-calendar-days', 'Crop Calendar', '/crop-calendar') }}
+                    {{ nav('fertilizer_recommendation', 'fa-flask', 'Fertilizer Guide') }}
+                    {{ nav('yield_prediction', 'fa-wheat-awn', 'Yield Predictor') }}
+
+                    <div class="nav-section">Weather &amp; Crop Health</div>
+                    {{ nav('weather_analysis', 'fa-cloud-sun-rain', 'Weather Analysis') }}
+                    {{ nav('disease_prediction', 'fa-leaf', 'Disease Predictor') }}
+                    {{ nav('disease_map', 'fa-map-location-dot', 'Disease Outbreak Map') }}
+                    {{ nav('notification_settings', 'fa-bell', 'Alert Settings') }}
+
+                    <div class="nav-section">Sell &amp; Money</div>
+                    {{ nav('price_prediction', 'fa-indian-rupee-sign', 'Price Predictor') }}
+                    {{ nav('marketplace', 'fa-store', 'Marketplace') }}
+                    {{ nav('ledger', 'fa-book', 'Expense & Profit Ledger') }}
+                    {{ nav('insurance_calculator', 'fa-shield-heart', 'Crop Insurance') }}
+                    {{ nav('schemes', 'fa-landmark', 'Government Schemes') }}
+
+                    <div class="nav-section">Help &amp; Account</div>
+                    {{ nav('chatbot', 'fa-comments', 'AI Chat Assistant') }}
+                    {{ nav('fields', 'fa-layer-group', 'My Fields', '/fields') }}
+                    {{ nav('history', 'fa-clock-rotate-left', 'Prediction History') }}
+                    {{ nav('system_status', 'fa-heart-pulse', 'Data & Connections') }}
                 </div>
-                <hr class="text-white-50">
-                <div class="d-flex align-items-center justify-content-between p-2">
-                    <div class="d-flex align-items-center gap-2 overflow-hidden">
-                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; min-width: 32px;">
-                            <i class="fa-solid fa-user text-light fs-6"></i>
-                        </div>
-                        <div class="text-truncate" style="max-width: 130px;">
-                            <small class="d-block fw-semibold">{{ current_user }}</small>
-                        </div>
-                    </div>
-                    <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-light border-0" data-bs-toggle="tooltip" title="Logout">
-                        <i class="fa-solid fa-sign-out-alt"></i>
-                    </a>
+            </div>
+
+            <div class="sidebar-foot">
+                {{ lang_button('w-100 justify-content-between lang-btn-dark') }}
+                <div class="d-flex align-items-center justify-content-between mt-2">
+                    <span class="small text-white-50 text-truncate notranslate"><i class="fa-solid fa-user me-1"></i>{{ current_user }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-light border-0"><i class="fa-solid fa-right-from-bracket me-1"></i>Log out</a>
                 </div>
             </div>
         </nav>
         {% endif %}
 
         <!-- Main Content Area -->
-        <main class="main-content" {% if not current_user %}style="margin-left: 0;"{% endif %}>
-            <!-- Alert Messages -->
-            <div class="container-fluid px-0">
+        <main class="main-content">
+            <!-- Top bar: page name, language, account -->
+            <header class="topbar">
+                {% if current_user %}
+                <button class="btn topbar-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sideNav" aria-controls="sideNav" aria-label="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h1 class="topbar-title">{{ page_title }}</h1>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="brand brand-dark text-decoration-none">
+                    <span class="brand-icon"><i class="fa-solid fa-leaf"></i></span>
+                    <span class="notranslate">AgriSmart AI</span>
+                </a>
+                {% endif %}
+                <div class="topbar-actions">
+                    {{ lang_button() }}
+                    {% if current_user %}
+                    <div class="dropdown">
+                        <button class="btn topbar-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account">
+                            <i class="fa-solid fa-circle-user"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><span class="dropdown-item-text small text-muted notranslate">{{ current_user }}</span></li>
+                            <li><a class="dropdown-item" href="{{ url_for('notification_settings') }}"><i class="fa-solid fa-location-dot fa-fw me-2"></i>Farm &amp; alert settings</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('history') }}"><i class="fa-solid fa-clock-rotate-left fa-fw me-2"></i>Prediction History</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket fa-fw me-2"></i>Log out</a></li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </header>
+
+            <div class="page-body">
+                <!-- Alert Messages -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
                         {% for category, message in messages %}
@@ -113,10 +150,48 @@
                         {% endfor %}
                     {% endif %}
                 {% endwith %}
-            </div>
 
-            {% block content %}{% endblock %}
+                {% block content %}{% endblock %}
+
+                {% if mt_notice %}
+                <p class="small text-muted mt-4 mb-0 notranslate"><i class="fa-solid fa-language me-1"></i>{{ mt_notice }}
+                    <a href="{{ url_for('change_language', lang='en') }}">English</a></p>
+                {% endif %}
+            </div>
         </main>
+    </div>
+
+    {% if current_user %}
+    <!-- Phone shortcut bar -->
+    <nav class="bottom-nav d-sm-none" aria-label="Shortcuts">
+        {% for endpoint, icon, label in [('dashboard', 'fa-house', 'Home'), ('weather_analysis', 'fa-cloud-sun-rain', 'Weather'), ('disease_prediction', 'fa-leaf', 'Disease'), ('price_prediction', 'fa-indian-rupee-sign', 'Mandi'), ('schemes', 'fa-landmark', 'Schemes')] %}
+        <a href="{{ url_for(endpoint) }}" class="{% if request.path == url_for(endpoint) %}active{% endif %}"><i class="fa-solid {{ icon }}"></i><span>{{ label }}</span></a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    <!-- Language picker -->
+    <div class="modal fade" id="langModal" tabindex="-1" aria-labelledby="langModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="langModalTitle"><i class="fa-solid fa-globe text-success me-2"></i>Choose your language</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="lang-grid notranslate">
+                        {% for code, name in languages.items() %}
+                        <a href="{{ url_for('change_language', lang=code) }}" class="lang-option {% if lang == code %}current{% endif %}" lang="{{ code }}">
+                            <span class="lang-native">{{ name }}</span>
+                            <span class="lang-english">{{ language_names[code] }}</span>
+                            {% if lang == code %}<i class="fa-solid fa-circle-check"></i>{% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">Weather alerts are written by hand in every language. Voice input and "Listen" follow the language you choose.</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Bootstrap 5 Bundle JS -->
@@ -124,7 +199,17 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Custom JS -->
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=4"></script>
+    <!-- PWA service worker: caches the app shell so it still loads with poor connectivity -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/service-worker.js').catch(function (err) {
+                    console.warn('Service worker registration failed:', err);
+                });
+            });
+        }
+    </script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

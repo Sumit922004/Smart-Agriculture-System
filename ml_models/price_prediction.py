@@ -29,7 +29,15 @@ CROP_BASE_PRICES = {
     'coconut': 3000,
     'cotton': 6800,
     'jute': 4500,
-    'coffee': 15000
+    'coffee': 15000,
+    # Added crops -- reference prices approximate recent Indian market/MSP
+    # levels (sugarcane is priced per quintal of cane, not per quintal of a
+    # processed product, hence the much lower figure than grain crops).
+    'wheat': 2300,
+    'sugarcane': 340,
+    'tobacco': 18000,
+    'barley': 1900,
+    'groundnut': 5800
 }
 
 def predict_price(crop, month, year):
@@ -114,65 +122,4 @@ def get_crop_price_trends(crop):
         'forecast_labels': forecast_labels,
         'forecast_values': forecast_values,
         'current_price': forecast_values[0]
-    }
-
-def get_price_forecast_details(crop, base_predicted_price):
-    """
-    Generate 7-day and 30-day forecast waves, identify best selling date,
-    and predict net logistics profit based on distance and fuel.
-    """
-    crop_lower = crop.lower()
-    import math
-    
-    # 7-day forecast wave
-    # Generate structured daily fluctuations based on a wave (sin wave)
-    seven_day_forecast = []
-    today = datetime.now()
-    best_sell_price_7d = 0.0
-    best_sell_day_7d = ""
-    
-    # Use consistent hash-based random factor to keep waves stable per run
-    import hashlib
-    crop_hash = int(hashlib.md5(crop_lower.encode('utf-8')).hexdigest(), 16)
-    
-    for i in range(1, 8):
-        day_date = today + timedelta(days=i)
-        # Create a wave using sine + deterministic crop-specific perturbation
-        perturbation = ((crop_hash + i) % 100) / 10000.0 # 0.00 to 0.01
-        multiplier = 1.0 + 0.03 * math.sin(i * 0.8) + perturbation - 0.005
-        price = round(base_predicted_price * multiplier, 2)
-        seven_day_forecast.append({
-            'day': day_date.strftime("%A"),
-            'date': day_date.strftime("%d %b"),
-            'price': price
-        })
-        if price > best_sell_price_7d:
-            best_sell_price_7d = price
-            best_sell_day_7d = day_date.strftime("%d %b (%A)")
-            
-    # 30-day forecast wave
-    thirty_day_forecast = []
-    best_sell_price_30d = 0.0
-    best_sell_day_30d = ""
-    
-    for i in range(1, 31):
-        day_date = today + timedelta(days=i)
-        perturbation = ((crop_hash + i * 7) % 100) / 5000.0 # 0.00 to 0.02
-        multiplier = 1.0 + 0.06 * math.sin(i * 0.3) + perturbation - 0.01
-        price = round(base_predicted_price * multiplier, 2)
-        thirty_day_forecast.append({
-            'date': day_date.strftime("%d %b"),
-            'price': price
-        })
-        if price > best_sell_price_30d:
-            best_sell_price_30d = price
-            best_sell_day_30d = day_date.strftime("%d %b")
-            
-    return {
-        'seven_day_forecast': seven_day_forecast,
-        'thirty_day_forecast': thirty_day_forecast,
-        'best_selling_day_7d': best_sell_day_7d,
-        'best_selling_price_7d': best_sell_price_7d,
-        'best_selling_day_30d': best_sell_day_30d,
-        'best_selling_price_30d': best_sell_price_30d
     }

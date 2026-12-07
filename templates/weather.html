@@ -14,12 +14,11 @@
             <p class="text-muted small">Enter your district or city to pull current weather reports, rainfall projections, and agricultural risk warnings.</p>
             
             <form action="{{ url_for('weather_analysis') }}" method="POST" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
-                    <label for="location" class="form-label small fw-semibold">City or Farming District</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0 text-secondary"><i class="fa-solid fa-location-dot"></i></span>
-                        <input type="text" class="form-control border-start-0 bg-light" id="location" name="location" value="{{ location }}" placeholder="Delhi, Punjab, Pune..." required>
-                    </div>
+                    <input type="hidden" id="wx-lat" name="lat">
+                    <input type="hidden" id="wx-lon" name="lon">
+                    {% with ls_lat='#wx-lat', ls_lng='#wx-lon', ls_label='City, town or district', ls_input_id='location', ls_input_name='location', ls_value=location, ls_required=true, ls_clear_on_type=true, ls_autosubmit=true %}{% include '_location_search.html' %}{% endwith %}
                 </div>
                 
                 <button type="submit" class="btn btn-primary w-100 py-2.5">
@@ -40,6 +39,13 @@
             <div class="d-flex justify-content-between align-items-start">
                 <div>
                     <span class="text-uppercase tracking-wider fw-bold text-white-50">Current Weather</span>
+                    {% if weather.source == 'live' %}
+                    <span class="badge bg-success ms-2"><i class="fa-solid fa-satellite-dish me-1"></i>Live &middot; OpenWeatherMap</span>
+                    {% elif weather.source == 'unavailable' %}
+                    <span class="badge bg-danger ms-2">Unavailable &ndash; try again</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark ms-2" title="No weather API key is configured, so these numbers are generated, not measured.">Simulated &ndash; not real data</span>
+                    {% endif %}
                     <h1 class="display-3 fw-bold mb-0">{{ weather.temp }}°C</h1>
                     <h3 class="fw-semibold mb-2">{{ weather.city }}</h3>
                     <p class="mb-0 text-white-50"><i class="fa-solid fa-circle-info"></i> {{ weather.description }}</p>
@@ -80,9 +86,10 @@
         <div class="card border-0 shadow-sm p-4" style="border-radius: var(--border-radius);">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold text-success mb-0"><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Climate Hazards & Crop Safety</h5>
-                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakWeatherAdvice()"><i class="fa-solid fa-volume-high me-1"></i> Speak Warning</button>
+                <button type="button" class="btn btn-outline-success btn-sm" data-listen="#wx-advice"><i class="fa-solid fa-volume-high me-1"></i> Listen</button>
             </div>
             
+            <div id="wx-advice">
             <div class="alert {% if 'HEAT' in weather.alert or 'FUNGI' in weather.alert %}alert-warning border-start border-warning border-4{% else %}alert-success border-start border-success border-4{% endif %} border-0 p-3 mb-0" role="alert">
                 <div class="d-flex align-items-start gap-2">
                     <i class="fa-solid {% if 'HEAT' in weather.alert or 'FUNGI' in weather.alert %}fa-triangle-exclamation text-warning{% else %}fa-circle-check text-success{% endif %} fs-4 mt-0.5"></i>
@@ -95,6 +102,13 @@
             
             <hr class="my-4 text-black-50">
             
+            {% if actions and actions.alerts %}
+            <h6 class="fw-bold text-secondary mb-1">What to do in the next 5 days</h6>
+            <p class="small text-muted mb-2">From the real forecast for this place (updated <span class="notranslate">{{ actions.updated }}</span>).</p>
+            {% for a in actions.alerts %}
+            <div class="alert alert-{{ a.severity }} border-0 p-2 mb-2 small"><strong>{{ a.title }}.</strong> {{ a.message }}</div>
+            {% endfor %}
+            {% else %}
             <h6 class="fw-bold text-secondary mb-2">Recommended Protective Actions:</h6>
             <ul class="small mb-0 text-secondary pl-3">
                 {% if 'HEAT' in weather.alert %}
@@ -108,35 +122,9 @@
                 <li class="mb-1"><strong>Irrigation</strong>: Follow default crop-specific watering schedules based on soil dampness.</li>
                 {% endif %}
             </ul>
+            {% endif %}
+            </div>
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    function speakWeatherAdvice() {
-        const city = "{{ weather.city }}";
-        const temp = "{{ weather.temp }}";
-        const desc = "{{ weather.description }}";
-        const alertText = "{{ weather.alert }}";
-        
-        let text = `Weather report for ${city}. Current temperature is ${temp} degrees celsius with ${desc}. `;
-        text += `Agronomy alert status is: ${alertText}. `;
-        
-        if (alertText.includes('HEAT')) {
-            text += "Recommended protective actions: Schedule deep watering during cooler dawn or evening hours to reduce root evaporation rates. Lay crop residues, hay, or mulch sheets around plants to retain soil humidity.";
-        } else if (alertText.includes('FUNGI')) {
-            text += "Recommended protective actions: Examine lower tomato and potato branches for target blight markings daily. Spray protective copper soaps or neem solutions before expected showers wash pathogens across fields.";
-        } else {
-            text += "Conditions are balanced. Ideal timeframe for fertilizer top-dressing or mechanical weeding. Follow default crop-specific watering schedules based on soil dampness.";
-        }
-        
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 1.0;
-        utterance.pitch = 1.0;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utterance);
-    }
-</script>
 {% endblock %}

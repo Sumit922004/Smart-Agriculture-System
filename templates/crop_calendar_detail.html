@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ calendar.crop.capitalize() }} Calendar - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="header-card mb-4 p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div>
+        <a href="{{ url_for('crop_calendar') }}" class="text-muted small text-decoration-none d-inline-block mb-1">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to calendars
+        </a>
+        <h1 class="h3 fw-bold text-success mb-1">
+            {{ calendar.crop.capitalize() }}
+            {% if calendar.label %}<span class="text-muted">&middot; {{ calendar.label }}</span>{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            Sown {{ calendar.sowing_date }}{% if calendar.area %} &middot; {{ calendar.area }} hectares{% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4" style="border-radius: var(--border-radius);">
+    <h5 class="fw-bold text-success mb-4"><i class="fa-solid fa-timeline me-1"></i> Growth Stage Timeline</h5>
+
+    {% if timeline %}
+    <div class="d-flex flex-column gap-0">
+        {% for stage in timeline %}
+        <div class="d-flex gap-3 pb-4 position-relative">
+            {% if not loop.last %}
+            <div style="position:absolute; left:19px; top:40px; bottom:0; width:2px; background:#e0e0e0;"></div>
+            {% endif %}
+            <div class="d-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width:40px; height:40px; border-radius:50%;
+                        {% if stage.status == 'done' %}background:#2e7d32; color:white;
+                        {% elif stage.status == 'today' %}background:#c62828; color:white;
+                        {% else %}background:#e8f5e9; color:#2e7d32; border:2px solid #2e7d32;{% endif %}">
+                {% if stage.status == 'done' %}
+                <i class="fa-solid fa-check"></i>
+                {% else %}
+                <i class="fa-solid fa-leaf"></i>
+                {% endif %}
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h6 class="fw-bold text-dark mb-0">{{ stage.stage }}</h6>
+                    <span class="badge rounded-pill
+                        {% if stage.status == 'done' %}bg-success
+                        {% elif stage.status == 'today' %}bg-danger
+                        {% else %}bg-warning text-dark{% endif %}">
+                        {% if stage.status == 'done' %}Completed
+                        {% elif stage.status == 'today' %}Due today
+                        {% else %}In {{ stage.days_away }} day{{ 's' if stage.days_away != 1 }}{% endif %}
+                    </span>
+                    <span class="text-muted small">{{ stage.date }} (day {{ stage.day_offset }})</span>
+                </div>
+                <ul class="small text-secondary mb-0 mt-2 ps-3">
+                    {% for task in stage.tasks %}
+                    <li>{{ task }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted">No timeline data available for this crop.</p>
+    {% endif %}
+
+    <div class="alert alert-success border-0 bg-light p-3 mt-3 mb-0" style="border-left: 4px solid var(--primary-color) !important;">
+        <p class="mb-0 small text-dark"><i class="fa-solid fa-circle-info me-1"></i> Stage timing is a guide based on typical duration for this crop — real timing shifts with variety, soil, and weather. Adjust field activities based on what you actually observe.</p>
+    </div>
+</div>
+{% endblock %}

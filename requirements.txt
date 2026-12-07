@@ -8,3 +8,21 @@ torchvision>=0.27.1
 reportlab>=4.5.0
 requests>=2.33.1
 pillow>=12.2.0
+
+# Chatbot text-to-speech and translation (used by ai_assistant.py / /api/speak)
+gTTS>=2.5.0
+deep-translator>=1.11.0
+
+# Leaf disease image preprocessing (ml_models/disease_prediction.py)
+opencv-python-headless>=4.10.0
+
+# Security: CSRF protection and rate limiting (see app.py)
+Flask-WTF>=1.2.2
+Flask-Limiter>=3.9.0
+
+python-dotenv>=1.0.0
+
+# Production WSGI servers -- app.run(debug=True) is for local development
+# only. Deploy with gunicorn (Linux) or waitress (Windows). See DEPLOY.md.
+gunicorn>=23.0.0; sys_platform != "win32"
+waitress>=3.0.2; sys_platform == "win32"

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}My Fields - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Create Field Form -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-layer-group text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">My Fields</h4>
+            </div>
+            <p class="text-muted small">If you farm more than one plot, name them here — then tag your Crop Calendars and Ledger entries to a specific field to see per-plot cost and profit.</p>
+
+            <form action="{{ url_for('fields') }}" method="POST" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Field Name</label>
+                    <input type="text" class="form-control bg-light" name="name" placeholder="e.g. North field" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Area (hectares) <span class="text-muted fw-normal">— optional</span></label>
+                    <input type="number" step="any" min="0.01" class="form-control bg-light" name="area">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Soil Type <span class="text-muted fw-normal">— optional</span></label>
+                    <select class="form-select bg-light" name="soil_type">
+                        <option value="">Not specified</option>
+                        <option value="Sandy">Sandy</option>
+                        <option value="Loamy">Loamy</option>
+                        <option value="Clay">Clay</option>
+                        <option value="Red">Red</option>
+                        <option value="Black">Black</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Location <span class="text-muted fw-normal">— optional</span></label>
+                    <input type="text" class="form-control bg-light" name="location_text" placeholder="e.g. Behind the well">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Notes <span class="text-muted fw-normal">— optional</span></label>
+                    <input type="text" class="form-control bg-light" name="notes">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2.5">Add Field <i class="fa-solid fa-plus ms-1"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Fields List -->
+    <div class="col-lg-7">
+        {% if fields %}
+        <div class="d-flex flex-column gap-3">
+            {% for f in fields %}
+            <a href="{{ url_for('field_detail', field_id=f.id) }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm p-3" style="border-radius: var(--border-radius);">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-1">{{ f.name }}</h5>
+                            <p class="small text-muted mb-1">
+                                {% if f.area %}{{ f.area }} ha{% endif %}
+                                {% if f.soil_type %} &middot; {{ f.soil_type }} soil{% endif %}
+                                {% if f.location_text %} &middot; {{ f.location_text }}{% endif %}
+                            </p>
+                            <span class="badge bg-light text-secondary border">{{ f.calendar_count }} calendar{{ 's' if f.calendar_count != 1 }}</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="d-block small text-muted">Net</span>
+                            <span class="fw-bold" style="color: {% if f.net_profit >= 0 %}#2e7d32{% else %}#c62828{% endif %};">₹{{ "{:,.2f}".format(f.net_profit) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center d-flex flex-column justify-content-center align-items-center"
+             style="border-radius: var(--border-radius); min-height: 300px; background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mb-3" style="width: 70px; height: 70px; font-size: 2.2rem; background: rgba(46, 125, 50, 0.1);">
+                <i class="fa-solid fa-layer-group text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success">No Fields Yet</h4>
+            <p class="text-muted text-center" style="max-width: 400px;">
+                If you only farm one plot, you don't need this — Crop Calendar and the Ledger work fine without a field. Add fields here only if you want to track multiple plots separately.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

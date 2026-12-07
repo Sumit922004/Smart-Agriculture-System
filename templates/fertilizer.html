@@ -14,6 +14,7 @@
             <p class="text-muted small">Select your target crop and soil type, then enter current NPK measurements to calculate nutrient deficits.</p>
             
             <form action="{{ url_for('fertilizer_recommendation') }}" method="POST" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <!-- Crop selection -->
                 <div class="mb-3">
                     <label for="crop" class="form-label small fw-semibold">Target Crop</label>
@@ -24,13 +25,13 @@
                         {% endfor %}
                     </select>
                 </div>
-                
+
                 <!-- Soil type selection -->
                 <div class="mb-3">
                     <label for="soil_type" class="form-label small fw-semibold">Soil Classification</label>
                     <select class="form-select bg-light" id="soil_type" name="soil_type" required>
                         <option value="" disabled {% if not inputs %}selected{% endif %}>Select Soil Type</option>
-                        {% for s in ['Sandy', 'Loamy', 'Clay', 'Red', 'Black'] %}
+                        {% for s in ['Sandy', 'Loamy', 'Clayey', 'Red', 'Black'] %}
                         <option value="{{ s }}" {% if inputs and inputs.soil_type.lower() == s.lower() %}selected{% endif %}>{{ s }}</option>
                         {% endfor %}
                     </select>
@@ -77,15 +78,26 @@
         <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="fw-bold text-success mb-0">Analysis & Recommendation</h4>
-                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakFertilizer()"><i class="fa-solid fa-volume-high me-1"></i> Speak Report</button>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakFertilizer(this)"><i class="fa-solid fa-volume-high me-1"></i> Listen</button>
             </div>
             
             <!-- Recommended Fertilizer Primary Card -->
             <div class="card border-0 bg-success text-white p-4 mb-4 text-center shadow-sm" style="border-radius: var(--border-radius); background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;">
                 <span class="d-block text-white-50 small text-uppercase fw-bold tracking-wider mb-1">Recommended Soil Supplement</span>
-                <h1 class="display-4 fw-extrabold mb-2" style="font-weight: 800;">{{ result.fertilizer }}</h1>
-                <div class="badge bg-white text-success px-3 py-1.5 fw-bold rounded-pill">
-                    Focus: {{ result.nutrient_focus }}
+                <h1 class="display-4 fw-extrabold mb-2" style="font-weight: 800;">{{ result.fertilizer }}{% if result.companion %} + {{ result.companion }}{% endif %}</h1>
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                    <div class="badge bg-white text-success px-3 py-1.5 fw-bold rounded-pill">
+                        Focus: {{ result.nutrient_focus }}
+                    </div>
+                    {% if result.source == 'soil_test_rule' %}
+                    <div class="badge bg-white text-primary px-3 py-1.5 fw-bold rounded-pill" title="Chosen from your soil test: which nutrient is furthest below what this crop needs">
+                        <i class="fa-solid fa-scale-balanced me-1"></i>Based on your soil test
+                    </div>
+                    {% else %}
+                    <div class="badge bg-white text-warning px-3 py-1.5 fw-bold rounded-pill" title="No reference nutrient range for this crop yet">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i>General advice only
+                    </div>
+                    {% endif %}
                 </div>
             </div>
             
@@ -96,8 +108,14 @@
                 
                 <div class="alert alert-success border-0 bg-light p-3" style="border-left: 4px solid var(--primary-color) !important;">
                     <h6 class="fw-bold text-success"><i class="fa-solid fa-circle-check me-1"></i> Why this is suitable:</h6>
-                    <p class="mb-0 small text-dark">{{ result.reason }}</p>
+                    <p class="mb-1 small text-dark"><strong>{{ result.rule_reason or result.reason }}</strong></p>
+                    {% if result.companion %}<p class="mb-1 small text-dark">Also apply <strong>{{ result.companion }}</strong> ({{ result.companion_cost }}) for potassium.</p>{% endif %}
+                    {% if not result.rule_reason %}<p class="mb-0 small text-muted">{{ result.reason }}</p>{% endif %}
                 </div>
+                {% if result.model_check and not result.model_check.agrees %}
+                <p class="small text-muted mb-0"><i class="fa-solid fa-circle-info me-1"></i>Cross-check: a small model trained on 99 records suggested
+                    {{ result.model_check.pick }}. It is too small to rely on, so the recommendation follows your soil test.</p>
+                {% endif %}
             </div>
             
             <!-- Soil Deficits Explainable AI -->
@@ -128,14 +146,16 @@
             <div class="row g-3 mb-4 mt-2">
                 <div class="col-sm-6">
                     <div class="p-3 bg-light rounded-3 h-100">
-                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-weight-scale me-1"></i> Required Quantity</h6>
-                        <p class="small mb-0 text-dark fw-bold">{{ result.quantity }}</p>
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-weight-scale me-1"></i> Suggested Quantity</h6>
+                        <p class="small mb-1 text-dark fw-bold">{{ result.quantity }}</p>
+                        {% if result.quantity_note %}<p class="mb-0 text-muted" style="font-size: 0.72rem;">{{ result.quantity_note }}</p>{% endif %}
                     </div>
                 </div>
                 <div class="col-sm-6">
                     <div class="p-3 bg-light rounded-3 h-100">
-                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-indian-rupee-sign me-1"></i> Cost Estimate</h6>
-                        <p class="small mb-0 text-dark fw-bold">{{ result.cost_estimate }}</p>
+                        <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-indian-rupee-sign me-1"></i> Price</h6>
+                        <p class="small mb-1 text-dark fw-bold">{{ result.cost_estimate }}{% if result.cost_for_quantity %} &middot; {{ result.cost_for_quantity }}{% endif %}</p>
+                        {% if result.price_source %}<p class="mb-0 text-muted" style="font-size: 0.72rem;">Source: {{ result.price_source }}</p>{% endif %}
                     </div>
                 </div>
                 <div class="col-sm-6">
@@ -151,6 +171,7 @@
                     </div>
                 </div>
             </div>
+            {% with why_module='Fertilizer Recommendation' %}{% include '_why_feedback.html' %}{% endwith %}
         </div>
         {% else %}
         <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
@@ -170,7 +191,7 @@
 
 {% block scripts %}
 <script>
-    function speakFertilizer() {
+    function speakFertilizer(btn) {
         const fert = "{{ result.fertilizer if result else '' }}";
         const focus = "{{ result.nutrient_focus if result else '' }}";
         const quantity = "{{ result.quantity if result else '' }}";
@@ -180,9 +201,7 @@
         
         let text = `Recommended supplement is ${fert} with focus on ${focus}. Required quantity is ${quantity} with an estimated cost of ${cost}. Application method is ${method}, schedule is ${schedule}.`;
         
-        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
-        let audio = new Audio(audioUrl);
-        audio.play();
+        speakText(text, btn);
     }
 </script>
 {% endblock %}

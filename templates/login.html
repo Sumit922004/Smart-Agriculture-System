@@ -3,7 +3,7 @@
 {% block title %}Log In - AgriSmart AI{% endblock %}
 
 {% block content %}
-<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+<div class="container d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 140px);">
     <div class="card border-0 shadow-lg overflow-hidden" style="width: 1000px; max-width: 100%; border-radius: 20px;">
         <div class="row g-0">
             <!-- Left Side: Graphic container -->
@@ -11,20 +11,24 @@
                  style="background: linear-gradient(135deg, #1b5e20, #2e7d32); min-height: 500px;">
                 <div>
                     <h3 class="fw-bold mb-3"><i class="fa-solid fa-leaf me-2"></i>AgriSmart AI</h3>
-                    <p class="text-white-50">Empowering farmers with advanced predictive analytics, crop diagnostics, and soil intelligence.</p>
+                    <p class="text-white-50">Farm advice from real weather, mandi and government data.</p>
                 </div>
                 <div class="mb-4">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <i class="fa-solid fa-circle-check text-success bg-white rounded-circle p-1 fs-5"></i>
-                        <span>AI Crop Suggestions</span>
+                        <i class="fa-solid fa-cloud-sun-rain text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>Weather alerts for your farm: when to spray, irrigate or hold fertilizer</span>
                     </div>
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <i class="fa-solid fa-circle-check text-success bg-white rounded-circle p-1 fs-5"></i>
-                        <span>CNN Leaf Disease Scan</span>
+                        <i class="fa-solid fa-indian-rupee-sign text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>Live mandi prices and the best mandi to sell at</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <i class="fa-solid fa-leaf text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>Check a leaf photo for disease</span>
                     </div>
                     <div class="d-flex align-items-center gap-3">
-                        <i class="fa-solid fa-circle-check text-success bg-white rounded-circle p-1 fs-5"></i>
-                        <span>XGBoost Yield Forecasting</span>
+                        <i class="fa-solid fa-globe text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>In your language, with voice</span>
                     </div>
                 </div>
                 <div>
@@ -36,10 +40,11 @@
             <div class="col-md-7 p-5 bg-white d-flex flex-column justify-content-center">
                 <div class="mb-4">
                     <h2 class="fw-bold text-success">Welcome back</h2>
-                    <p class="text-muted">Enter your agricultural credentials to access your dashboard.</p>
+                    <p class="text-muted">Log in with your username or email.</p>
                 </div>
                 
                 <form action="{{ url_for('login') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label for="username_or_email" class="form-label fw-semibold">Username or Email</label>
                         <div class="input-group">

@@ -14,6 +14,7 @@
             <p class="text-muted small">Enter environmental and acreage details below. Click the microphone icon to speak values aloud.</p>
             
             <form action="{{ url_for('yield_prediction') }}" method="POST" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <!-- Crop selection -->
                 <div class="mb-3">
                     <label for="crop" class="form-label small fw-semibold">Cultivated Crop</label>
@@ -24,7 +25,27 @@
                         {% endfor %}
                     </select>
                 </div>
-                
+
+                <!-- Season -->
+                <div class="mb-3">
+                    <label for="season" class="form-label small fw-semibold">Growing Season</label>
+                    <select class="form-select bg-light" id="season" name="season" required>
+                        {% for s in seasons %}
+                        <option value="{{ s }}" {% if (inputs and inputs.season == s) or (not inputs and s == 'Kharif') %}selected{% endif %}>
+                            {{ {'Kharif': 'Kharif (Jun-Oct, monsoon)', 'Rabi': 'Rabi (Nov-Mar, winter)', 'Summer': 'Summer / Zaid (Mar-Jun)', 'Autumn': 'Autumn (Aug-Nov)', 'Winter': 'Winter (Dec-Mar)', 'Whole Year': 'Whole year (sugarcane, banana...)'}.get(s, s) }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Location -->
+                <div class="mb-3">
+                    <input type="hidden" id="latitude" name="latitude" value="{{ inputs.latitude if inputs and inputs.latitude is not none else '' }}">
+                    <input type="hidden" id="longitude" name="longitude" value="{{ inputs.longitude if inputs and inputs.longitude is not none else '' }}">
+                    {% with ls_lat='#latitude', ls_lng='#longitude', ls_input_name='location_name', ls_value=(inputs.location_name if inputs else ''), ls_clear_on_type=true, ls_label='Farm location (village, town or district)' %}{% include '_location_search.html' %}{% endwith %}
+                    <div id="season-wx-status" class="small text-muted">Choose a place from the list to use the district model and fill real season weather.</div>
+                </div>
+
                 <!-- Acreage -->
                 <div class="mb-3">
                     <label for="area" class="form-label small fw-semibold">Cultivation Area (Hectares)</label>
@@ -37,14 +58,14 @@
                 <!-- Environmental parameters -->
                 <div class="row">
                     <div class="col-sm-6 mb-3">
-                        <label for="rainfall" class="form-label small fw-semibold">Rainfall (mm)</label>
+                        <label for="rainfall" class="form-label small fw-semibold">Season Rainfall, total (mm)</label>
                         <div class="voice-input-container">
-                            <input type="number" step="any" min="0" max="1000" class="form-control pe-5 bg-light" id="rainfall" name="rainfall" value="{{ inputs.rainfall if inputs else 120.0 }}" required>
+                            <input type="number" step="any" min="0" max="8000" class="form-control pe-5 bg-light" id="rainfall" name="rainfall" value="{{ inputs.rainfall if inputs else 800.0 }}" required>
                             <button type="button" class="voice-btn" onclick="startVoiceInput('rainfall')"><i class="fa-solid fa-microphone"></i></button>
                         </div>
                     </div>
                     <div class="col-sm-6 mb-3">
-                        <label for="temperature" class="form-label small fw-semibold">Temperature (°C)</label>
+                        <label for="temperature" class="form-label small fw-semibold">Season Avg. Temperature (°C)</label>
                         <div class="voice-input-container">
                             <input type="number" step="any" min="0" max="60" class="form-control pe-5 bg-light" id="temperature" name="temperature" value="{{ inputs.temperature if inputs else 26.0 }}" required>
                             <button type="button" class="voice-btn" onclick="startVoiceInput('temperature')"><i class="fa-solid fa-microphone"></i></button>
@@ -54,7 +75,7 @@
                 
                 <div class="row">
                     <div class="col-sm-6 mb-3">
-                        <label for="humidity" class="form-label small fw-semibold">Humidity (%)</label>
+                        <label for="humidity" class="form-label small fw-semibold">Season Avg. Humidity (%)</label>
                         <div class="voice-input-container">
                             <input type="number" step="any" min="0" max="100" class="form-control pe-5 bg-light" id="humidity" name="humidity" value="{{ inputs.humidity if inputs else 70.0 }}" required>
                             <button type="button" class="voice-btn" onclick="startVoiceInput('humidity')"><i class="fa-solid fa-microphone"></i></button>
@@ -80,11 +101,41 @@
     <div class="col-lg-7">
         {% if result %}
         <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
                 <h4 class="fw-bold text-success mb-0">Forecasting Output</h4>
-                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakYieldForecast()"><i class="fa-solid fa-volume-high me-1"></i> Speak Report</button>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakYieldForecast(this)"><i class="fa-solid fa-volume-high me-1"></i> Listen</button>
             </div>
-            
+
+            {% if result.source == 'ai_model_district' %}
+            <div class="badge bg-success-subtle text-success border border-success mb-2" title="Trained on real district-level yields (Govt. of India, 1997-2015) joined with real season weather (NASA POWER), tested on districts it never saw">
+                <i class="fa-solid fa-microchip me-1"></i>AI Model &middot; real district data
+            </div>
+            <p class="small text-muted mb-3">
+                {{ result.inputs.crop }}, {{ result.season }} season{% if result.location_name %}, {{ result.location_name }}{% endif %}.
+                On districts it never saw in training, this model is typically within &plusmn;{{ result.range.error_pct }}% for this crop.
+                Yields rise with newer varieties and irrigation, and the records end in 2015, so treat this as a conservative estimate.
+            </p>
+            {% elif result.source == 'local_record' %}
+            <div class="badge bg-success-subtle text-success border border-success mb-2" title="Government district crop statistics (1997-2015)">
+                <i class="fa-solid fa-clipboard-check me-1"></i>Recorded yield in your area
+            </div>
+            <p class="small text-muted mb-3">
+                There are too few records nationwide to train a model for {{ result.inputs.crop }}, so this is what farms in
+                <strong>{{ result.local_record.district }} district</strong> ({{ result.local_record.km }} km away) actually harvested:
+                the middle value of {{ result.local_record.records }} recorded years between {{ result.local_record.first_year }} and {{ result.local_record.last_year }}.
+                The range shows the middle half of those years. Season weather is not taken into account.
+            </p>
+            {% elif result.source == 'ai_model' %}
+            <div class="badge bg-primary-subtle text-primary border border-primary mb-2" title="Older model trained on India-wide yearly averages, so it cannot tell one district from another">
+                <i class="fa-solid fa-microchip me-1"></i>AI Model (national averages only)
+            </div>
+            <p class="small text-muted mb-3">No farm location was chosen, so this uses India-wide averages. Pick a place from the location list for a district-specific forecast.</p>
+            {% else %}
+            <div class="badge bg-warning-subtle text-warning border border-warning mb-3" title="This crop isn't covered by the model's real training data, so this is a rule-based reference-yield estimate instead">
+                <i class="fa-solid fa-calculator me-1"></i>Rule-based Estimate
+            </div>
+            {% endif %}
+
             <!-- Predicted yields primary badges -->
             <div class="row g-3 mb-4">
                 <div class="col-sm-6">
@@ -92,6 +143,7 @@
                         <span class="d-block text-white-50 small text-uppercase fw-bold mb-1">Yield Productivity</span>
                         <h2 class="display-5 fw-extrabold mb-1" style="font-weight: 800;">{{ result.yield_per_hectare }}</h2>
                         <small class="fw-semibold">Tons / Hectare</small>
+                        {% if result.range %}<small class="d-block mt-1">Likely range {{ result.range.low }} &ndash; {{ result.range.high }}</small>{% endif %}
                     </div>
                 </div>
                 <div class="col-sm-6">
@@ -99,6 +151,7 @@
                         <span class="d-block text-white-50 small text-uppercase fw-bold mb-1">Total Production</span>
                         <h2 class="display-5 fw-extrabold mb-1" style="font-weight: 800;">{{ result.total_yield }}</h2>
                         <small class="fw-semibold">Total Tons (Across {{ result.inputs.area }} ha)</small>
+                        {% if result.range %}<small class="d-block mt-1">Likely range {{ result.range.total_low }} &ndash; {{ result.range.total_high }}</small>{% endif %}
                     </div>
                 </div>
             </div>
@@ -106,7 +159,7 @@
             <!-- Environmental Sensitivity breakdown -->
             <div>
                 <h5 class="fw-bold text-secondary mb-3">Model Environmental Analysis</h5>
-                <p class="small text-muted mb-3">This forecast is processed using XGBoost regression models that correlate soil fertility and weather indices with yield curves:</p>
+                <p class="small text-muted mb-3">The yield number uses the crop, season, location, season rainfall and season temperature. Fertilizer and humidity only feed the recommendations below, since the real records don't include them.</p>
                 
                 <div class="row g-3">
                     <div class="col-sm-6">
@@ -118,7 +171,7 @@
                     </div>
                     <div class="col-sm-6">
                         <div class="border rounded p-3 bg-light">
-                            <span class="d-block small text-secondary fw-semibold">Rainfall allocation</span>
+                            <span class="d-block small text-secondary fw-semibold">Season rainfall</span>
                             <strong class="fs-5 text-dark">{{ result.inputs.rainfall }} mm</strong>
                             <small class="d-block text-muted mt-1">Water availability affects crop density.</small>
                         </div>
@@ -159,6 +212,7 @@
                     </div>
                 </div>
             </div>
+            {% with why_module='Yield Prediction' %}{% include '_why_feedback.html' %}{% endwith %}
         </div>
         {% else %}
         <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
@@ -178,17 +232,58 @@
 
 {% block scripts %}
 <script>
-    function speakYieldForecast() {
+    (function () {
+        const districtCrops = new Set({{ district_crops|tojson }});
+        const status = document.getElementById('season-wx-status');
+        let token = 0;
+
+        function setStatus(html, cls) { status.className = 'small ' + cls; status.innerHTML = html; }
+
+        function fillSeasonWeather() {
+            const lat = document.getElementById('latitude').value;
+            const lng = document.getElementById('longitude').value;
+            const season = document.getElementById('season').value;
+            if (!lat || !lng) return;
+            const mine = ++token;
+            setStatus('<i class="fa-solid fa-spinner fa-spin me-1"></i>Fetching real season weather for this place (the first lookup can take ~15 seconds)…', 'text-muted');
+            fetch(`/api/season-weather?lat=${lat}&lng=${lng}&season=${encodeURIComponent(season)}`)
+                .then(r => r.json().then(d => ({ ok: r.ok, d })))
+                .then(({ ok, d }) => {
+                    if (mine !== token) return;
+                    if (!ok || d.error) { setStatus(d.error || 'Weather lookup failed. Enter the values manually.', 'text-danger'); return; }
+                    document.getElementById('rainfall').value = d.rain_mm;
+                    document.getElementById('temperature').value = d.temp_c;
+                    document.getElementById('humidity').value = d.humidity;
+                    const crop = document.getElementById('crop').value;
+                    const note = crop && !districtCrops.has(crop)
+                        ? ' <strong>This crop has no district-level records</strong>, so it will use a labelled estimate.' : '';
+                    setStatus(`<i class="fa-solid fa-circle-check text-success me-1"></i>Filled from NASA POWER records: typical ${season} season of ${d.years} had ${d.rain_mm} mm rain, ${d.temp_c}°C and ${d.humidity}% humidity. Edit them if you expect a different season.` + note, 'text-muted');
+                })
+                .catch(() => { if (mine === token) setStatus('Could not reach the weather service. Enter the values manually.', 'text-danger'); });
+        }
+
+        document.addEventListener('location-selected', fillSeasonWeather);
+        document.getElementById('season').addEventListener('change', fillSeasonWeather);
+        document.getElementById('crop').addEventListener('change', function () {
+            if (this.value && !districtCrops.has(this.value)) {
+                setStatus('This crop has no district-level records, so the forecast will be a labelled estimate.', 'text-warning');
+            } else if (document.getElementById('latitude').value) {
+                fillSeasonWeather();
+            }
+        });
+    })();
+
+    function speakYieldForecast(btn) {
         const crop = "{{ result.inputs.crop if result else '' }}";
         const yieldVal = "{{ result.yield_per_hectare if result else '' }}";
         const totalVal = "{{ result.total_yield if result else '' }}";
         const potential = "{{ result.yield_potential_score if result else '' }}";
         
-        let text = `Yield forecast for ${crop} is ${yieldVal} tons per hectare, giving a total production of ${totalVal} tons. The estimated yield potential score is ${potential} percent.`;
+        let text = `Yield forecast for ${crop} is ${yieldVal} tons per hectare, giving a total production of ${totalVal} tons. `;
+        {% if result and result.range %}text += `The likely range is {{ result.range.low }} to {{ result.range.high }} tons per hectare. `;{% endif %}
+        text += `The estimated yield potential score is ${potential} percent.`;
         
-        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
-        let audio = new Audio(audioUrl);
-        audio.play();
+        speakText(text, btn);
     }
 </script>
 {% endblock %}

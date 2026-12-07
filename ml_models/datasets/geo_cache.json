@@ -1,0 +1,648 @@
+{
+"Tamil Nadu|Thiruchirappalli": [
+11.3323723,
+78.6098639
+],
+"Tamil Nadu|Mayiladuthurai": [
+11.1018614,
+79.6503162
+],
+"Tamil Nadu|Thiruppur": [
+10.5538875,
+78.8480615
+],
+"Tamil Nadu|Chengalpet": [
+11.6138204,
+79.49451
+],
+"Bihar|East Champaran/ Motihari": [
+26.6393261,
+84.8990136
+],
+"West Bengal|Paschim Bardhaman": [
+23.6461884,
+87.1587969
+],
+"Tamil Nadu|Thiruvannamalai": [
+9.539867,
+77.6197904
+],
+"Andhra Pradesh|YSR Kadapa": [
+14.5395752,
+78.6582332
+],
+"Telangana|Siddipet": [
+18.0055851,
+78.896113
+],
+"Tamil Nadu|Thoothukudi": [
+8.8457035,
+77.9938178
+],
+"Odisha|Bolangir": [
+20.5534647,
+83.3713439
+],
+"Tamil Nadu|Kancheepuram": [
+12.8796052,
+79.7042762
+],
+"Tamil Nadu|Ranipet": [
+12.9186243,
+79.4081921
+],
+"Tamil Nadu|Sivagangai": [
+9.9650599,
+78.7204283
+],
+"Tamil Nadu|Kannyiakumari": [
+11.3323723,
+78.6098639
+],
+"Tamil Nadu|Tiruvarur": [
+10.8531764,
+79.4802267
+],
+"Punjab|Fatehgarh": [
+30.6634042,
+76.3803
+],
+"Tamil Nadu|Kallakurichi": [
+11.7946847,
+79.0388211
+],
+"Punjab|Mohali": [
+30.6908804,
+76.7114879
+],
+"Tamil Nadu|Thirupathur": [
+10.59635,
+79.56857
+],
+"Madhya Pradesh|Badwani": [
+23.8143419,
+77.5340719
+],
+"Haryana|Jhajar": [
+28.5964461,
+76.6505366
+],
+"Haryana|Mahendragarh-Narnaul": [
+28.0438456,
+76.1062015
+],
+"Odisha|Sundergarh": [
+22.1181799,
+84.0361994
+],
+"Uttarakhand|Dehradoon": [
+30.3162543,
+78.0162418
+],
+"Keralam|Kozhikode(Calicut)": [
+11.2450558,
+75.7754716
+],
+"Telangana|Ranga Reddy": [
+17.1333954,
+78.3970979
+],
+"Tamil Nadu|Thenkasi": [
+10.5459976,
+79.5972817
+],
+"Uttarakhand|Nanital": [
+29.423019,
+79.5517123
+],
+"Punjab|Ropar (Rupnagar)": [
+30.9754411,
+76.5383445
+],
+"Uttarakhand|Udhamsinghnagar": null,
+"Gujarat|Vadodara(Baroda)": [
+22.2973142,
+73.1942567
+],
+"Rajasthan|Beawar": [
+26.1070559,
+74.3128424
+],
+"Madhya Pradesh|Shehdol": [
+23.8143419,
+77.5340719
+],
+"Madhya Pradesh|Mauganj": [
+24.7144477,
+81.9393159
+],
+"West Bengal|Jhargram": [
+22.4538505,
+86.9949477
+],
+"Andhra Pradesh|Chittor": [
+13.2178147,
+79.0929361
+],
+"Andaman and Nicobar|North and Middle Andaman ": [
+12.6112387,
+92.8316541
+],
+"Andhra Pradesh|Alluri Sitharama Raju": [
+18.0591962,
+82.6749006
+],
+"Andhra Pradesh|Anakapally": [
+15.9240905,
+80.1863809
+],
+"Andhra Pradesh|Ananthapuramu": [
+14.0126989,
+78.4180222
+],
+"Andhra Pradesh|Annamayya": [
+13.7883575,
+78.6346286
+],
+"Andhra Pradesh|Bapatla": [
+15.9052608,
+80.4680501
+],
+"Andhra Pradesh|Dr.B.R.A.Konaseema": [
+16.6294048,
+82.081931
+],
+"Andhra Pradesh|Eluru": [
+16.7104257,
+81.1153816
+],
+"Andhra Pradesh|Kakinada": [
+16.9437385,
+82.2350607
+],
+"Andhra Pradesh|Markapuram": [
+15.6644865,
+79.2288881
+],
+"Andhra Pradesh|NTR": [
+16.8169118,
+80.2502299
+],
+"Andhra Pradesh|Nandyal": [
+15.4736293,
+78.4806592
+],
+"Andhra Pradesh|Palnadu": [
+16.3231038,
+79.6975049
+],
+"Andhra Pradesh|Parvathipuram Manyam": [
+18.7514985,
+83.5487473
+],
+"Andhra Pradesh|Polavaram": [
+17.6184957,
+81.6331211
+],
+"Andhra Pradesh|Sri Sathya Sai": [
+14.1497362,
+77.7829185
+],
+"Andhra Pradesh|Tirupathi": [
+16.9545281,
+81.2565686
+],
+"Andhra Pradesh|Vijayanagaram": [
+18.1141255,
+83.4114389
+],
+"Andhra Pradesh|Visakhapatnam": [
+17.6935526,
+83.2921297
+],
+"Bihar|Kaimur/Bhabhua": [
+24.975466,
+83.5768379
+],
+"Chattisgarh|Bilaspur": [
+22.1638486,
+82.1365923
+],
+"Chattisgarh|Koriya": [
+23.476254,
+82.4776374
+],
+"Chattisgarh|Mahasamund": [
+21.1922846,
+82.4890263
+],
+"Gujarat|Ahmedabad": [
+23.0215374,
+72.5800568
+],
+"Gujarat|Chhota Udaipur": [
+22.2224345,
+73.7778749
+],
+"Gujarat|Dahod": [
+22.8358786,
+74.2556823
+],
+"Gujarat|Gir Somnath": [
+20.9298181,
+70.7627578
+],
+"Himachal Pradesh|Sirmore": [
+31.9292352,
+77.1828462
+],
+"Jammu and Kashmir|Budgam": [
+33.9098746,
+74.6270357
+],
+"Karnataka|Belagavi": [
+16.1587846,
+74.888862
+],
+"Karnataka|Bengaluru South": [
+12.720006,
+77.3184199
+],
+"Karnataka|Mysuru": [
+12.3051828,
+76.6553609
+],
+"Karnataka|Shivamogga": [
+13.9326093,
+75.574978
+],
+"Keralam|Palakad": [
+10.2740144,
+76.2692012
+],
+"Keralam|Thirssur": [
+10.2681253,
+76.1457351
+],
+"Madhya Pradesh|Narmadapuram": [
+22.6002833,
+77.9269848
+],
+"Maharashtra|Ahilyanagar": [
+19.092952,
+74.7493451
+],
+"Odisha|Balasore": [
+21.5006421,
+86.919884
+],
+"Odisha|Mayurbhanja": [
+21.9156338,
+86.3961824
+],
+"Telangana|Bhadradri Kothagudem": [
+17.7166633,
+80.5712609
+],
+"Telangana|Hanumakonda": [
+18.032699,
+79.4283969
+],
+"Telangana|Jogulamba Gadwal": [
+16.0999202,
+77.7341584
+],
+"Telangana|Mancherial": [
+18.9812967,
+79.5198096
+],
+"Telangana|Rajanna Siricilla": [
+18.388971,
+78.8081067
+],
+"Tripura|West District": [
+23.8497602,
+91.9941728
+],
+"Uttar Pradesh|Badaun": [
+28.0649367,
+79.043832
+],
+"Uttar Pradesh|Bulandshahar": [
+28.5242541,
+77.5995188
+],
+"Uttar Pradesh|Khiri (Lakhimpur)": [
+24.6846217,
+78.5904649
+],
+"Uttar Pradesh|Raebarelli": [
+26.772397,
+80.9443626
+],
+"Uttar Pradesh|Sant Kabir Nagar": [
+26.755082,
+83.0398545
+],
+"Gujarat|Mehsana": [
+23.6012628,
+72.3741516
+],
+"Chattisgarh|Durg": [
+21.1982964,
+81.4007922
+],
+"Telangana|Sangareddy": [
+17.8684342,
+77.8227189
+],
+"Karnataka|Bengaluru": [
+12.9767936,
+77.590082
+],
+"Punjab|Bhatinda": [
+30.206791,
+74.9463699
+],
+"West Bengal|Kolkata": [
+22.5726459,
+88.3638953
+],
+"Haryana|Hissar": [
+29.734031,
+76.4114875
+],
+"Telangana|Medchal Malkajgiri": [
+17.5349835,
+78.5246387
+],
+"West Bengal|Dakshin Dinajpur": [
+25.385807,
+88.5063362
+],
+"West Bengal|Purba Bardhaman": [
+23.388517,
+87.9068097
+],
+"Odisha|Khurda": [
+20.1531141,
+85.7076331
+],
+"Punjab|Ferozpur": null,
+"Tripura|Unokoti": [
+24.1909849,
+92.0460483
+],
+"West Bengal|Medinipur(E)": [
+22.4207025,
+87.3269963
+],
+"West Bengal|North 24 Parganas": [
+22.6926815,
+88.6625795
+],
+"Chattisgarh|Rajnandgaon": [
+21.0684425,
+80.7970779
+],
+"Gujarat|Morbi": [
+22.8003959,
+70.886232
+],
+"West Bengal|Puruliya": [
+23.333333,
+86.416667
+],
+"Maharashtra|Amarawati": [
+21.1545412,
+77.6442962
+],
+"Keralam|Kasargod": [
+12.4914722,
+74.9877613
+],
+"NCT of Delhi|Delhi": [
+28.6333255,
+77.2244838
+],
+"Maharashtra|Chattrapati Sambhajinagar": [
+19.877263,
+75.3390241
+],
+"West Bengal|Sounth 24 Parganas": [
+22.1776733,
+88.5307853
+],
+"West Bengal|Medinipur(W)": [
+22.4207025,
+87.3269963
+],
+"Karnataka|Chikkamagaluru": [
+13.4058699,
+75.638758
+],
+"Karnataka|Dakshina Kannada": [
+12.8226434,
+75.2265036
+],
+"Odisha|Angul": [
+21.102538,
+84.9536825
+],
+"Gujarat|Banaskanth": [
+24.2693869,
+72.5367513
+],
+"West Bengal|Malda": [
+25.0057449,
+88.1398483
+],
+"Karnataka|Vijayapura": [
+16.8269911,
+75.7175387
+],
+"Bihar|Chhapra": [
+25.788097,
+84.7252268
+],
+"Chattisgarh|Raigarh": [
+22.2361795,
+83.3529534
+],
+"West Bengal|Uttar Dinajpur": [
+25.8721428,
+87.961986
+],
+"Uttarakhand|Chamoli (Gopeshwar)": [
+30.4985956,
+79.6190537
+],
+"Maharashtra|Dharashiv": [
+18.1853567,
+76.0420253
+],
+"Karnataka|Chikkaballapur": [
+13.0993764,
+77.388729
+],
+"Jammu and Kashmir|Rajouri": [
+33.3772495,
+74.3132332
+],
+"Uttarakhand|Garhwal (Pauri)": [
+30.2245157,
+78.8029136
+],
+"Karnataka|Vijayanagara": [
+14.9428567,
+76.0448007
+],
+"Karnataka|Kalaburagi": [
+17.2408957,
+76.7697439
+],
+"Karnataka|Bengaluru Rural": [
+13.1826245,
+77.3395681
+],
+"Madhya Pradesh|Maihar": [
+24.2437541,
+81.0446912
+],
+"Uttar Pradesh|Prayagraj": [
+25.4381302,
+81.8338005
+],
+"Uttar Pradesh|Kanpur": [
+26.4609135,
+80.3217588
+],
+"Uttar Pradesh|Lakhimpur": [
+28.1834229,
+80.7131272
+],
+"Gujarat|Junagarh": [
+21.5220416,
+70.4582458
+],
+"Madhya Pradesh|Anupur": [
+23.8806486,
+75.7093455
+],
+"Madhya Pradesh|Umariya": [
+23.8699867,
+79.5527381
+],
+"Chattisgarh|Raipur": [
+21.2102774,
+81.6965046
+],
+"Madhya Pradesh|Niwadi": [
+23.6228335,
+78.3966011
+],
+"Gujarat|Botad": [
+22.0467097,
+71.6689617
+],
+"Rajasthan|Khairthal Tijara": [
+27.9472329,
+76.6676441
+],
+"Chattisgarh|Gourela Pendra Marwahi": [
+22.8313186,
+81.958966
+],
+"Madhya Pradesh|Pandhurna": [
+21.687705,
+78.6619762
+],
+"Rajasthan|Swai Madhopur": [
+26.2290186,
+76.3043561
+],
+"Chattisgarh|Mungeli": [
+22.0661098,
+81.6874282
+],
+"Chattisgarh|Kabirdham": [
+22.1150085,
+81.2446944
+],
+"Madhya Pradesh|Singroli": [
+23.8143419,
+77.5340719
+],
+"Rajasthan|Deeg": [
+27.4773321,
+77.3257027
+],
+"Gujarat|Devbhumi Dwarka": [
+22.2473679,
+68.9682073
+],
+"Chattisgarh|Gariyaband": [
+20.5267561,
+82.1917217
+],
+"Uttar Pradesh|Jalaun (Orai)": [
+26.1048633,
+79.3919136
+],
+"Uttar Pradesh|Chitrakut": [
+25.2173874,
+80.9236326
+],
+"Rajasthan|Deedwana Kuchaman": [
+27.40223,
+74.564759
+],
+"Uttar Pradesh|Ayodhya": [
+26.7990707,
+82.2052321
+],
+"Uttar Pradesh|Mau(Maunathbhanjan)": [
+26.0390905,
+83.4985846
+],
+"Uttar Pradesh|Kannuj": [
+27.1303344,
+80.859666
+],
+"Uttar Pradesh|Pillibhit": [
+27.1303344,
+80.859666
+],
+"Uttar Pradesh|Farukhabad": [
+27.1303344,
+80.859666
+],
+"Uttar Pradesh|Gautam Budh Nagar": [
+28.4646221,
+77.5103619
+],
+"Odisha|Jagatsinghpur": [
+20.2593872,
+86.1660878
+],
+"Chattisgarh|Khairagarh Chhuikhadan Gandai": [
+21.528849,
+80.9484326
+],
+"Telangana|Nagarkurnool": [
+16.4157626,
+78.6830433
+],
+"Telangana|Nirmal": [
+19.091521,
+78.396609
+],
+"Chattisgarh|Dhamtari": [
+20.5326259,
+81.7155987
+],
+"Chattisgarh|Manendragarh Chirmiri Bhartpur": [
+23.4316693,
+82.1630361
+]
+}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Marketplace - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="header-card mb-4 p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h1 class="h3 fw-bold text-success mb-1"><i class="fa-solid fa-store me-2"></i>Farmer Marketplace</h1>
+        <p class="text-muted mb-0">Post what you have to sell, or browse what other farmers nearby are offering — no mandi trip required to find a buyer.</p>
+    </div>
+    <button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#postListingForm">
+        <i class="fa-solid fa-plus me-1"></i> Post a Listing
+    </button>
+</div>
+
+<!-- Post Listing Form (collapsible) -->
+<div class="collapse mb-4" id="postListingForm">
+    <div class="card prediction-form-card p-4">
+        <h5 class="fw-bold text-success mb-3">New Listing</h5>
+        <form action="{{ url_for('marketplace') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Crop</label>
+                    <select class="form-select bg-light" name="crop" required>
+                        <option value="" disabled selected>Select Crop</option>
+                        {% for c in crops %}
+                        <option value="{{ c }}">{{ c.capitalize() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Quantity (quintals)</label>
+                    <input type="number" step="any" min="0.1" class="form-control bg-light" name="quantity_quintals" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Asking Price (₹/quintal)</label>
+                    <input type="number" step="any" min="1" class="form-control bg-light" name="price_per_quintal" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Location <span class="text-muted fw-normal">(village/town/district)</span></label>
+                    <input type="text" class="form-control bg-light" name="location_text" placeholder="e.g. Baramati, Pune district" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Contact Phone</label>
+                    <input type="tel" class="form-control bg-light" name="contact_phone" placeholder="10-digit mobile number" required>
+                    <small class="text-muted">Visible to other logged-in users so interested buyers can reach you.</small>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Note <span class="text-muted fw-normal">— optional</span></label>
+                    <input type="text" class="form-control bg-light" name="note" placeholder="e.g. Organic, harvested this week">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3 px-4">Post Listing <i class="fa-solid fa-bullhorn ms-1"></i></button>
+        </form>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="d-flex align-items-center gap-2 mb-3">
+    <label class="small fw-semibold text-secondary mb-0">Filter:</label>
+    <select class="form-select form-select-sm bg-light" style="max-width: 220px;" onchange="location = this.value ? '{{ url_for('marketplace') }}?crop=' + this.value : '{{ url_for('marketplace') }}';">
+        <option value="">All Crops</option>
+        {% for c in crops %}
+        <option value="{{ c }}" {% if crop_filter == c %}selected{% endif %}>{{ c.capitalize() }}</option>
+        {% endfor %}
+    </select>
+    <span class="text-muted small">{{ listings|length }} active listing{{ 's' if listings|length != 1 }}</span>
+</div>
+
+<!-- Listings Grid -->
+<div class="row g-3 mb-5">
+    {% for listing in listings %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="fw-bold text-dark mb-0">{{ listing.crop.capitalize() }}</h5>
+                {% if listing.is_own %}
+                <span class="badge bg-secondary">Your listing</span>
+                {% endif %}
+            </div>
+            <p class="mb-1"><strong>{{ listing.quantity_quintals }} quintals</strong> @ ₹{{ "{:,.2f}".format(listing.price_per_quintal) }}/q</p>
+            <p class="small text-muted mb-2">Total value: ₹{{ "{:,.2f}".format(listing.total_value) }}</p>
+
+            {% if listing.reference_price %}
+                {% set diff_pct = ((listing.price_per_quintal - listing.reference_price) / listing.reference_price * 100) %}
+                <span class="badge {% if diff_pct > 5 %}bg-warning text-dark{% elif diff_pct < -5 %}bg-info text-dark{% else %}bg-success-subtle text-success border border-success{% endif %} rounded-pill mb-2" style="width: fit-content;">
+                    {% if diff_pct > 5 %}{{ diff_pct|round(0) }}% above{% elif diff_pct < -5 %}{{ (diff_pct * -1)|round(0) }}% below{% else %}At{% endif %} market ref. (₹{{ listing.reference_price }}/q)
+                </span>
+            {% endif %}
+
+            <p class="small text-secondary mb-1"><i class="fa-solid fa-location-dot me-1"></i>{{ listing.location_text }}</p>
+            {% if listing.note %}<p class="small text-muted mb-2 fst-italic">"{{ listing.note }}"</p>{% endif %}
+
+            <div class="border-top pt-2 mt-2 d-flex justify-content-between align-items-center">
+                <div class="small">
+                    <span class="text-dark fw-semibold notranslate">{{ listing.username }}</span><br>
+                    <a href="tel:{{ listing.contact_phone }}" class="text-success text-decoration-none"><i class="fa-solid fa-phone me-1"></i>{{ listing.contact_phone }}</a>
+                </div>
+                {% if listing.is_own %}
+                <div class="d-flex gap-1">
+                    <form action="{{ url_for('marketplace_mark_sold', listing_id=listing.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-success" title="Mark sold"><i class="fa-solid fa-check"></i></button>
+                    </form>
+                    <form action="{{ url_for('marketplace_delete', listing_id=listing.id) }}" method="POST" onsubmit="return confirm('Remove this listing?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm p-5 text-center" style="border-radius: var(--border-radius); background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mx-auto mb-3" style="width: 70px; height: 70px; font-size: 2.2rem; background: rgba(46, 125, 50, 0.1);">
+                <i class="fa-solid fa-store text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success">No Active Listings{% if crop_filter %} for {{ crop_filter.capitalize() }}{% endif %}</h4>
+            <p class="text-muted">Be the first to post — click "Post a Listing" above.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- My Listings (including sold) -->
+{% if my_listings %}
+<h5 class="fw-bold text-secondary mb-3">My Listings</h5>
+<div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--border-radius);">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="text-secondary small">Crop</th>
+                    <th class="text-secondary small">Quantity</th>
+                    <th class="text-secondary small">Price/q</th>
+                    <th class="text-secondary small">Status</th>
+                    <th class="text-secondary small">Posted</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in my_listings %}
+                <tr>
+                    <td class="fw-semibold">{{ l.crop.capitalize() }}</td>
+                    <td>{{ l.quantity_quintals }}q</td>
+                    <td>₹{{ "{:,.2f}".format(l.price_per_quintal) }}</td>
+                    <td>
+                        <span class="badge {% if l.status == 'sold' %}bg-secondary{% else %}bg-success{% endif %} rounded-pill">
+                            {{ l.status.capitalize() }}
+                        </span>
+                    </td>
+                    <td><small class="text-muted">{{ l.created_at }}</small></td>
+                    <td class="text-end">
+                        {% if l.status == 'active' %}
+                        <form action="{{ url_for('marketplace_mark_sold', listing_id=l.id) }}" method="POST" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Mark Sold</button>
+                        </form>
+                        {% endif %}
+                        <form action="{{ url_for('marketplace_delete', listing_id=l.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Remove this listing?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

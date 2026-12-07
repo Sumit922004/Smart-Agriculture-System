@@ -1,0 +1,345 @@
+{
+ "built": "2026-10-28",
+ "basis": "A2+FL: paid-out costs plus the value of family labour; excludes rent on owned land and interest on own capital",
+ "national": {
+  "rice": {
+   "season": "Kharif 2025-26",
+   "cost_q": 1579.0,
+   "msp_q": 2369.0
+  },
+  "jowar": {
+   "season": "Kharif 2025-26",
+   "cost_q": 2466.0,
+   "msp_q": 3699.0
+  },
+  "bajra": {
+   "season": "Kharif 2025-26",
+   "cost_q": 1703.0,
+   "msp_q": 2775.0
+  },
+  "ragi": {
+   "season": "Kharif 2025-26",
+   "cost_q": 3257.0,
+   "msp_q": 4886.0
+  },
+  "maize": {
+   "season": "Kharif 2025-26",
+   "cost_q": 1508.0,
+   "msp_q": 2400.0
+  },
+  "pigeonpeas": {
+   "season": "Kharif 2025-26",
+   "cost_q": 5038.0,
+   "msp_q": 8000.0
+  },
+  "mungbean": {
+   "season": "Kharif 2025-26",
+   "cost_q": 5845.0,
+   "msp_q": 8768.0
+  },
+  "blackgram": {
+   "season": "Kharif 2025-26",
+   "cost_q": 5114.0,
+   "msp_q": 7800.0
+  },
+  "cotton": {
+   "season": "Kharif 2025-26",
+   "cost_q": 5140.0,
+   "msp_q": 7710.0
+  },
+  "groundnut": {
+   "season": "Kharif 2025-26",
+   "cost_q": 4842.0,
+   "msp_q": 7263.0
+  },
+  "sunflower": {
+   "season": "Kharif 2025-26",
+   "cost_q": 5147.0,
+   "msp_q": 7721.0
+  },
+  "soybean": {
+   "season": "Kharif 2025-26",
+   "cost_q": 3552.0,
+   "msp_q": 5328.0
+  },
+  "sesamum": {
+   "season": "Kharif 2025-26",
+   "cost_q": 6564.0,
+   "msp_q": 9846.0
+  },
+  "wheat": {
+   "season": "Rabi 2026-27",
+   "cost_q": 1239.0,
+   "msp_q": 2585.0
+  },
+  "barley": {
+   "season": "Rabi 2026-27",
+   "cost_q": 1361.0,
+   "msp_q": 2150.0
+  },
+  "chickpea": {
+   "season": "Rabi 2026-27",
+   "cost_q": 3699.0,
+   "msp_q": 5875.0
+  },
+  "lentil": {
+   "season": "Rabi 2026-27",
+   "cost_q": 3705.0,
+   "msp_q": 7000.0
+  },
+  "mustard": {
+   "season": "Rabi 2026-27",
+   "cost_q": 3210.0,
+   "msp_q": 6200.0
+  },
+  "jute": {
+   "season": "Kharif 2025-26",
+   "cost_q": 3387.0,
+   "msp_q": 5650.0
+  }
+ },
+ "state_ratio": {
+  "pigeonpeas": {
+   "Andhra Pradesh": 1.381,
+   "Bihar": 0.337,
+   "Chhattisgarh": 1.195,
+   "Gujarat": 0.986,
+   "Karnataka": 0.862,
+   "Madhya Pradesh": 0.827,
+   "Maharashtra": 1.071,
+   "Odisha": 1.318,
+   "Tamil Nadu": 1.436,
+   "Telangana": 1.693,
+   "Uttar Pradesh": 0.73
+  },
+  "bajra": {
+   "Gujarat": 1.024,
+   "Haryana": 1.149,
+   "Karnataka": 1.098,
+   "Maharashtra": 1.818,
+   "Rajasthan": 1.097,
+   "Tamil Nadu": 0.909,
+   "Uttar Pradesh": 0.893
+  },
+  "barley": {
+   "Himachal Pradesh": 4.002,
+   "Rajasthan": 0.981,
+   "Uttar Pradesh": 0.968
+  },
+  "cotton": {
+   "Andhra Pradesh": 1.148,
+   "Gujarat": 1.011,
+   "Haryana": 1.054,
+   "Karnataka": 1.029,
+   "Madhya Pradesh": 1.382,
+   "Maharashtra": 1.213,
+   "Odisha": 1.148,
+   "Punjab": 0.93,
+   "Rajasthan": 0.987,
+   "Tamil Nadu": 1.44,
+   "Telangana": 1.487
+  },
+  "chickpea": {
+   "Andhra Pradesh": 1.364,
+   "Bihar": 0.627,
+   "Chhattisgarh": 1.029,
+   "Gujarat": 0.802,
+   "Haryana": 0.844,
+   "Jharkhand": 0.563,
+   "Karnataka": 1.061,
+   "Madhya Pradesh": 0.935,
+   "Maharashtra": 1.325,
+   "Punjab": 2.266,
+   "Rajasthan": 0.982,
+   "Telangana": 0.94,
+   "Uttar Pradesh": 1.564,
+   "West Bengal": 2.63
+  },
+  "groundnut": {
+   "Andhra Pradesh": 1.037,
+   "Gujarat": 0.827,
+   "Karnataka": 1.133,
+   "Madhya Pradesh": 1.007,
+   "Maharashtra": 1.463,
+   "Odisha": 1.41,
+   "Rajasthan": 0.59,
+   "Tamil Nadu": 0.975,
+   "Telangana": 1.07,
+   "Uttar Pradesh": 0.995
+  },
+  "jowar": {
+   "Andhra Pradesh": 0.689,
+   "Karnataka": 1.111,
+   "Madhya Pradesh": 0.643,
+   "Maharashtra": 1.067,
+   "Rajasthan": 0.969,
+   "Tamil Nadu": 0.857,
+   "Telangana": 2.519
+  },
+  "lentil": {
+   "Bihar": 0.666,
+   "Madhya Pradesh": 0.882,
+   "Punjab": 1.702,
+   "Rajasthan": 1.103,
+   "Uttar Pradesh": 1.405,
+   "West Bengal": 1.105
+  },
+  "maize": {
+   "Andhra Pradesh": 0.787,
+   "Bihar": 0.827,
+   "Chhattisgarh": 1.231,
+   "Gujarat": 1.624,
+   "Himachal Pradesh": 1.295,
+   "Jharkhand": 0.81,
+   "Karnataka": 0.992,
+   "Madhya Pradesh": 0.949,
+   "Maharashtra": 1.056,
+   "Odisha": 1.081,
+   "Punjab": 1.086,
+   "Rajasthan": 1.661,
+   "Tamil Nadu": 1.056,
+   "Telangana": 0.88,
+   "Uttar Pradesh": 1.135
+  },
+  "mungbean": {
+   "Andhra Pradesh": 0.696,
+   "Bihar": 0.904,
+   "Gujarat": 1.222,
+   "Karnataka": 0.793,
+   "Madhya Pradesh": 1.114,
+   "Maharashtra": 1.539,
+   "Odisha": 0.987,
+   "Rajasthan": 0.946,
+   "Tamil Nadu": 0.916,
+   "Telangana": 3.203,
+   "Uttar Pradesh": 1.025,
+   "West Bengal": 0.906
+  },
+  "rice": {
+   "Andhra Pradesh": 0.813,
+   "Assam": 1.029,
+   "Bihar": 0.842,
+   "Chhattisgarh": 0.88,
+   "Gujarat": 0.818,
+   "Haryana": 0.856,
+   "Himachal Pradesh": 0.911,
+   "Jharkhand": 0.811,
+   "Karnataka": 0.824,
+   "Kerala": 1.209,
+   "Madhya Pradesh": 0.964,
+   "Maharashtra": 1.782,
+   "Odisha": 1.033,
+   "Punjab": 0.567,
+   "Tamil Nadu": 1.026,
+   "Telangana": 1.216,
+   "Uttar Pradesh": 0.986,
+   "Uttarakhand": 0.663,
+   "West Bengal": 1.057
+  },
+  "mustard": {
+   "Assam": 1.867,
+   "Bihar": 0.838,
+   "Chhattisgarh": 1.119,
+   "Gujarat": 1.001,
+   "Haryana": 0.841,
+   "Madhya Pradesh": 0.679,
+   "Odisha": 1.853,
+   "Punjab": 1.043,
+   "Rajasthan": 0.915,
+   "Uttar Pradesh": 1.046,
+   "West Bengal": 1.364
+  },
+  "ragi": {
+   "Andhra Pradesh": 0.936,
+   "Karnataka": 1.317,
+   "Maharashtra": 1.539,
+   "Odisha": 1.834,
+   "Tamil Nadu": 1.554,
+   "Uttarakhand": 0.619
+  },
+  "sesamum": {
+   "Andhra Pradesh": 1.454,
+   "Gujarat": 1.174,
+   "Karnataka": 4.11,
+   "Madhya Pradesh": 1.058,
+   "Odisha": 0.939,
+   "Rajasthan": 1.477,
+   "Tamil Nadu": 1.525,
+   "Uttar Pradesh": 1.085,
+   "West Bengal": 0.76
+  },
+  "soybean": {
+   "Andhra Pradesh": 1.419,
+   "Chhattisgarh": 1.418,
+   "Karnataka": 1.271,
+   "Madhya Pradesh": 1.128,
+   "Maharashtra": 1.47,
+   "Rajasthan": 1.448,
+   "Telangana": 1.114
+  },
+  "sunflower": {
+   "Andhra Pradesh": 1.05,
+   "Karnataka": 0.769,
+   "Maharashtra": 1.318
+  },
+  "blackgram": {
+   "Andhra Pradesh": 0.564,
+   "Chhattisgarh": 1.067,
+   "Gujarat": 1.039,
+   "Karnataka": 1.151,
+   "Madhya Pradesh": 0.883,
+   "Maharashtra": 1.38,
+   "Odisha": 1.133,
+   "Rajasthan": 1.173,
+   "Tamil Nadu": 1.126,
+   "Telangana": 2.548,
+   "Uttar Pradesh": 1.008
+  },
+  "wheat": {
+   "Bihar": 1.043,
+   "Chhattisgarh": 1.731,
+   "Gujarat": 1.252,
+   "Haryana": 0.853,
+   "Himachal Pradesh": 1.541,
+   "Jharkhand": 1.344,
+   "Karnataka": 2.96,
+   "Madhya Pradesh": 0.881,
+   "Maharashtra": 2.029,
+   "Punjab": 0.745,
+   "Rajasthan": 1.071,
+   "Uttar Pradesh": 1.189,
+   "Uttarakhand": 1.0,
+   "West Bengal": 1.596
+  }
+ },
+ "state_cost": {
+  "onion": {
+   "Andhra Pradesh": 839.3,
+   "Gujarat": 493.9,
+   "Karnataka": 928.2,
+   "Madhya Pradesh": 268.7,
+   "Maharashtra": 475.3,
+   "Rajasthan": 545.4
+  },
+  "potato": {
+   "Assam": 927.8,
+   "Bihar": 340.5,
+   "Gujarat": 259.7,
+   "Himachal Pradesh": 686.5,
+   "Karnataka": 426.4,
+   "Madhya Pradesh": 343.9,
+   "Punjab": 235.0,
+   "Uttar Pradesh": 383.4,
+   "West Bengal": 463.8
+  }
+ },
+ "growth": 1.549,
+ "growth_note": "median rise in all-India A2+FL cost from 2017-18 to the latest year",
+ "sources": {
+  "kharif": "https://data.gov.in/resource/4edab3dd-2ec2-4c0d-8121-8944a3d97886",
+  "rabi": "https://data.gov.in/resource/b0a4388f-36e1-4292-90c4-6fe726d36559",
+  "jute": "https://data.gov.in/resource/64f07c07-d001-4deb-98d9-5cedb2095cc1",
+  "national_old": "https://data.gov.in/resource/35e4ccc8-e949-4b75-8bc5-0cb2dde96fa0",
+  "state": "https://data.gov.in/resource/a24e6a66-32d3-46a0-a5c3-7bcfd58d6e02"
+ }
+}

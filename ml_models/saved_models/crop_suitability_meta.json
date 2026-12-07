@@ -1,0 +1,196 @@
+{
+  "trained_on": "Govt. of India district crop statistics 2005-2015 + NASA POWER climate + FAO EcoCrop",
+  "label": "crop covers >= 1% of the district cropped area",
+  "rows": 19500,
+  "districts": 650,
+  "crops": [
+    "bajra",
+    "banana",
+    "barley",
+    "blackgram",
+    "castor",
+    "chickpea",
+    "chilli",
+    "coconut",
+    "cotton",
+    "groundnut",
+    "jowar",
+    "jute",
+    "lentil",
+    "linseed",
+    "maize",
+    "mothbeans",
+    "mungbean",
+    "mustard",
+    "onion",
+    "pigeonpeas",
+    "potato",
+    "ragi",
+    "rice",
+    "sesamum",
+    "soybean",
+    "sugarcane",
+    "sunflower",
+    "tobacco",
+    "turmeric",
+    "wheat"
+  ],
+  "validation": "grouped 5-fold by district (unseen districts)",
+  "results": {
+    "trained model": {
+      "auc": 0.936,
+      "top3_precision": 0.889,
+      "top5_precision": 0.77,
+      "top5_recall": 0.856
+    },
+    "popularity": {
+      "auc": 0.79,
+      "top3_precision": 0.689,
+      "top5_precision": 0.564,
+      "top5_recall": 0.627
+    },
+    "EcoCrop only": {
+      "auc": 0.545,
+      "top3_precision": 0.24,
+      "top5_precision": 0.286,
+      "top5_recall": 0.312
+    }
+  },
+  "per_crop": {
+    "bajra": {
+      "districts_established": 133,
+      "auc": 0.933
+    },
+    "banana": {
+      "districts_established": 88,
+      "auc": 0.949
+    },
+    "barley": {
+      "districts_established": 81,
+      "auc": 0.923
+    },
+    "blackgram": {
+      "districts_established": 223,
+      "auc": 0.828
+    },
+    "castor": {
+      "districts_established": 25,
+      "auc": 0.961
+    },
+    "chickpea": {
+      "districts_established": 228,
+      "auc": 0.932
+    },
+    "chilli": {
+      "districts_established": 36,
+      "auc": 0.819
+    },
+    "coconut": {
+      "districts_established": 69,
+      "auc": 0.993
+    },
+    "cotton": {
+      "districts_established": 134,
+      "auc": 0.911
+    },
+    "groundnut": {
+      "districts_established": 147,
+      "auc": 0.875
+    },
+    "jowar": {
+      "districts_established": 154,
+      "auc": 0.912
+    },
+    "jute": {
+      "districts_established": 38,
+      "auc": 0.971
+    },
+    "lentil": {
+      "districts_established": 98,
+      "auc": 0.913
+    },
+    "linseed": {
+      "districts_established": 41,
+      "auc": 0.921
+    },
+    "maize": {
+      "districts_established": 369,
+      "auc": 0.842
+    },
+    "mothbeans": {
+      "districts_established": 10,
+      "auc": 0.979
+    },
+    "mungbean": {
+      "districts_established": 144,
+      "auc": 0.857
+    },
+    "mustard": {
+      "districts_established": 276,
+      "auc": 0.913
+    },
+    "onion": {
+      "districts_established": 30,
+      "auc": 0.772
+    },
+    "pigeonpeas": {
+      "districts_established": 189,
+      "auc": 0.882
+    },
+    "potato": {
+      "districts_established": 181,
+      "auc": 0.847
+    },
+    "ragi": {
+      "districts_established": 62,
+      "auc": 0.949
+    },
+    "rice": {
+      "districts_established": 563,
+      "auc": 0.928
+    },
+    "sesamum": {
+      "districts_established": 125,
+      "auc": 0.761
+    },
+    "soybean": {
+      "districts_established": 111,
+      "auc": 0.94
+    },
+    "sugarcane": {
+      "districts_established": 179,
+      "auc": 0.846
+    },
+    "sunflower": {
+      "districts_established": 46,
+      "auc": 0.875
+    },
+    "tobacco": {
+      "districts_established": 21,
+      "auc": 0.687
+    },
+    "turmeric": {
+      "districts_established": 12,
+      "auc": 0.905
+    },
+    "wheat": {
+      "districts_established": 411,
+      "auc": 0.98
+    }
+  },
+  "feature_importance": {
+    "crop_code": 0.18724171817302704,
+    "lat": 0.08674490451812744,
+    "lon": 0.07105449587106705,
+    "annual_rain": 0.0766790509223938,
+    "kharif_rain": 0.05758862569928169,
+    "rabi_rain": 0.07896880805492401,
+    "temp_mean": 0.06011740490794182,
+    "temp_min_month": 0.09590702503919601,
+    "temp_max_month": 0.06654632836580276,
+    "eco_temp": 0.07256476581096649,
+    "eco_rain": 0.0600685179233551,
+    "eco_min": 0.08651833236217499
+  },
+  "updated": "2026-10-27 10:31:20"
+}

@@ -1,0 +1,120 @@
+{
+  "status": "complete",
+  "method": "ImageNet EfficientNet-B0 features + trained final layer",
+  "trained_on": "PlantVillage lab photos + PlantDoc, Plant Pathology 2021 and potato field photos",
+  "images": 12293,
+  "lab_images": 9471,
+  "field_images": 2822,
+  "lab_accuracy": 0.9868,
+  "field_accuracy": 0.8425,
+  "field_accuracy_crop_given": 0.8881,
+  "val_accuracy": 0.9868,
+  "epoch": 1,
+  "field_test_photos": 438,
+  "field_classes_tested": 11,
+  "field_per_class": {
+    "Apple - Black Rot": {
+      "n": 80,
+      "accuracy": 0.9,
+      "accuracy_crop_given": 0.9
+    },
+    "Apple - Cedar Apple Rust": {
+      "n": 91,
+      "accuracy": 0.923,
+      "accuracy_crop_given": 0.934
+    },
+    "Apple - Healthy": {
+      "n": 90,
+      "accuracy": 0.911,
+      "accuracy_crop_given": 0.944
+    },
+    "Corn - Common Rust": {
+      "n": 10,
+      "accuracy": 0.8,
+      "accuracy_crop_given": 0.9
+    },
+    "Corn - Gray Leaf Spot": {
+      "n": 4,
+      "accuracy": 1.0,
+      "accuracy_crop_given": 1.0
+    },
+    "Potato - Early Blight": {
+      "n": 16,
+      "accuracy": 0.375,
+      "accuracy_crop_given": 0.5
+    },
+    "Potato - Late Blight": {
+      "n": 56,
+      "accuracy": 0.893,
+      "accuracy_crop_given": 0.946
+    },
+    "Potato - Healthy": {
+      "n": 35,
+      "accuracy": 1.0,
+      "accuracy_crop_given": 1.0
+    },
+    "Tomato - Bacterial Spot": {
+      "n": 11,
+      "accuracy": 0.455,
+      "accuracy_crop_given": 0.636
+    },
+    "Tomato - Early Blight": {
+      "n": 18,
+      "accuracy": 0.389,
+      "accuracy_crop_given": 0.611
+    },
+    "Tomato - Healthy": {
+      "n": 27,
+      "accuracy": 0.593,
+      "accuracy_crop_given": 0.741
+    }
+  },
+  "quality": {
+    "rejected_unreadable_or_tiny": 174,
+    "duplicates_dropped": 303,
+    "test_leaks_removed": 16
+  },
+  "class_counts": {
+    "lab": {
+      "Apple - Black Rot": 621,
+      "Apple - Cedar Apple Rust": 274,
+      "Apple - Healthy": 998,
+      "Corn - Common Rust": 942,
+      "Corn - Gray Leaf Spot": 511,
+      "Corn - Healthy": 993,
+      "Potato - Early Blight": 998,
+      "Potato - Late Blight": 997,
+      "Potato - Healthy": 152,
+      "Tomato - Bacterial Spot": 992,
+      "Tomato - Early Blight": 996,
+      "Tomato - Healthy": 997
+    },
+    "field_train": {
+      "Apple - Black Rot": 250,
+      "Apple - Cedar Apple Rust": 405,
+      "Apple - Healthy": 472,
+      "Corn - Common Rust": 114,
+      "Corn - Gray Leaf Spot": 70,
+      "Potato - Early Blight": 231,
+      "Potato - Late Blight": 450,
+      "Potato - Healthy": 172,
+      "Tomato - Bacterial Spot": 206,
+      "Tomato - Early Blight": 142,
+      "Tomato - Healthy": 310
+    },
+    "field_test": {
+      "Apple - Black Rot": 80,
+      "Apple - Cedar Apple Rust": 91,
+      "Apple - Healthy": 90,
+      "Corn - Common Rust": 10,
+      "Corn - Gray Leaf Spot": 4,
+      "Potato - Early Blight": 16,
+      "Potato - Late Blight": 56,
+      "Potato - Healthy": 35,
+      "Tomato - Bacterial Spot": 11,
+      "Tomato - Early Blight": 18,
+      "Tomato - Healthy": 27
+    }
+  },
+  "updated": "2026-10-27 11:45:15"
+}

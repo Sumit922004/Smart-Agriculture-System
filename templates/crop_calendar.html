@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Crop Calendar - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Add Calendar Form -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4 h-100">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-calendar-days text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Crop Calendar</h4>
+            </div>
+            <p class="text-muted small">Set a sowing date for a crop and get a stage-by-stage timeline — nursery/sowing through harvest, with the tasks that matter at each point.</p>
+
+            <form action="{{ url_for('crop_calendar') }}" method="POST" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label for="crop" class="form-label small fw-semibold">Crop</label>
+                    <select class="form-select bg-light" id="crop" name="crop" required>
+                        <option value="" disabled selected>Select Crop</option>
+                        {% for c in annual_crops %}
+                        <option value="{{ c }}">{{ c.capitalize() }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">Only annual field crops are listed — perennial trees/vines (mango, coconut, coffee, etc.) need a multi-year orchard schedule instead of a sowing-to-harvest one.</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="sowing_date" class="form-label small fw-semibold">Sowing / Planting Date</label>
+                    <input type="date" class="form-control bg-light" id="sowing_date" name="sowing_date" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="area" class="form-label small fw-semibold">Area (hectares) <span class="text-muted fw-normal">— optional</span></label>
+                    <div class="voice-input-container">
+                        <input type="number" step="any" min="0.1" class="form-control pe-5" id="area" name="area">
+                        <button type="button" class="voice-btn" onclick="startVoiceInput('area')"><i class="fa-solid fa-microphone"></i></button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="label" class="form-label small fw-semibold">Plot Label <span class="text-muted fw-normal">— optional</span></label>
+                    <input type="text" class="form-control bg-light" id="label" name="label" placeholder="e.g. North field">
+                </div>
+
+                {% if user_fields %}
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Field <span class="text-muted fw-normal">— optional</span></label>
+                    <select class="form-select bg-light" name="field_id">
+                        <option value="">Not linked to a field</option>
+                        {% for f in user_fields %}
+                        <option value="{{ f.id }}">{{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary w-100 py-2.5">
+                    Create Calendar <i class="fa-solid fa-plus ms-1"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Calendars -->
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-success mb-0">Your Crop Calendars</h5>
+            <span class="bg-success-subtle text-success border border-success rounded-pill px-3 py-1.5 fw-bold small">
+                {{ calendars|length }} active
+            </span>
+        </div>
+
+        {% if calendars %}
+        <div class="d-flex flex-column gap-3">
+            {% for cal in calendars %}
+            <div class="card border-0 shadow-sm p-3" style="border-radius: var(--border-radius);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">
+                            {{ cal.crop.capitalize() }}
+                            {% if cal.label %}<span class="text-muted fw-normal small">&middot; {{ cal.label }}</span>{% endif %}
+                        </h6>
+                        <p class="small text-muted mb-2">
+                            Sown {{ cal.sowing_date }}{% if cal.area %} &middot; {{ cal.area }} ha{% endif %}
+                        </p>
+                        {% if cal.next_task %}
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge {% if cal.next_task.status == 'today' %}bg-danger{% else %}bg-warning text-dark{% endif %} rounded-pill">
+                                {% if cal.next_task.status == 'today' %}Due today{% else %}In {{ cal.next_task.days_away }} day{{ 's' if cal.next_task.days_away != 1 }}{% endif %}
+                            </span>
+                            <span class="small text-dark fw-semibold">{{ cal.next_task.stage }}</span>
+                        </div>
+                        {% else %}
+                        <span class="badge bg-secondary rounded-pill">Harvest window has passed</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex flex-column gap-2 align-items-end">
+                        <a href="{{ url_for('crop_calendar_detail', calendar_id=cal.id) }}" class="btn btn-sm btn-outline-success">
+                            <i class="fa-solid fa-timeline me-1"></i> Timeline
+                        </a>
+                        <form action="{{ url_for('crop_calendar_delete', calendar_id=cal.id) }}" method="POST" onsubmit="return confirm('Remove this crop calendar?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center d-flex flex-column justify-content-center align-items-center"
+             style="border-radius: var(--border-radius); min-height: 300px; background: rgba(255,255,255,0.7);">
+            <div class="stat-icon mb-3" style="width: 70px; height: 70px; font-size: 2.2rem; background: rgba(46, 125, 50, 0.1);">
+                <i class="fa-solid fa-calendar-days text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success">No Calendars Yet</h4>
+            <p class="text-muted text-center" style="max-width: 400px;">
+                Add a crop and sowing date on the left to get a stage-by-stage growth timeline with tasks for each phase.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

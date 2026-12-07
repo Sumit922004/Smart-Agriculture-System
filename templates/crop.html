@@ -19,10 +19,14 @@
             <p class="text-muted small">Enter soil and climate metrics below. Click the microphone icon to speak values aloud.</p>
             
             <form action="{{ url_for('crop_recommendation') }}" method="POST" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <!-- Location Map Coordinate Input -->
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold text-success"><i class="fa-solid fa-map-location-dot me-1"></i> Select Location on Map (Auto-fill NPK/pH/Climate)</label>
+                    <input type="hidden" id="location_chosen" name="location_chosen" value="{{ '1' if inputs and inputs.location_chosen else '' }}">
+                    {% with ls_lat='#latitude', ls_lng='#longitude', ls_input_name='location_name', ls_value=(inputs.location_name if inputs else ''), ls_label='Search your location (recommends from real local data)' %}{% include '_location_search.html' %}{% endwith %}
+                    <label class="form-label small text-muted mb-1"><i class="fa-solid fa-map-location-dot me-1"></i> Or click the map to fine-tune the exact spot</label>
                     <div id="map" style="height: 180px; border-radius: 12px; border: 1px solid #ced4da;" class="mb-2"></div>
+                    <div id="loc-fill-status" class="small mb-2"></div>
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="form-label small text-muted mb-0">Latitude</label>
@@ -35,6 +39,19 @@
                     </div>
                 </div>
                 
+                <!-- Soil Report Photo Scan -->
+                <div class="mb-3 p-3 bg-light rounded-3">
+                    <label class="form-label small fw-semibold text-success mb-1"><i class="fa-solid fa-camera me-1"></i> Scan a Soil Health Card Photo</label>
+                    <p class="small text-muted mb-2">Have a paper soil test report? Photograph it to auto-fill N/P/K/pH below instead of typing them in.</p>
+                    <div class="d-flex gap-2 align-items-center">
+                        <input type="file" accept="image/*" class="form-control form-control-sm" id="soil-report-file">
+                        <button type="button" class="btn btn-sm btn-outline-success text-nowrap" id="soil-report-scan-btn" onclick="scanSoilReport()">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i> Scan
+                        </button>
+                    </div>
+                    <div id="soil-report-status" class="small mt-2"></div>
+                </div>
+
                 <!-- NPK Inputs -->
                 <h6 class="fw-bold text-success mb-3 mt-1">Soil Macronutrients (mg/kg)</h6>
                 <div class="row">
@@ -110,19 +127,38 @@
         <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="fw-bold text-success mb-0">Analysis Results</h4>
-                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakResults()"><i class="fa-solid fa-volume-high me-1"></i> Speak Results</button>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakResults(this)"><i class="fa-solid fa-volume-high me-1"></i> Listen</button>
             </div>
             
+            {% if mode == 'location' %}
+            <div class="badge bg-success-subtle text-success border border-success mb-2" title="Trained on which crops are really established in 644 Indian districts (Govt. of India statistics), using each place's real climate (NASA POWER) and FAO EcoCrop requirements. Tested on districts it never saw: 89% of its top 3 picks were really grown there.">
+                <i class="fa-solid fa-microchip me-1"></i>AI Model &middot; real local data
+            </div>
+            <p class="small text-muted mb-3">
+                {% if inputs.location_name %}{{ inputs.location_name }}: {% endif %}about {{ location_climate.annual_rain_mm }} mm rain a year,
+                {{ location_climate.coldest_month_c }}&ndash;{{ location_climate.hottest_month_c }}&deg;C through the year.
+                Nearest recorded district: {{ nearest.district }} ({{ nearest.km }} km).
+                Ranked by what really grows well in places like this, adjusted for your soil pH. N, P and K don't decide the crop
+                (fertilizer can correct them), so use the Fertilizer Guide for those.
+            </p>
+            {% elif mode == 'soil' %}
+            <div class="badge bg-warning-subtle text-warning border border-warning mb-2">
+                <i class="fa-solid fa-flask me-1"></i>Soil-only model &middot; 22 crops
+            </div>
+            <p class="small text-muted mb-3">No location was chosen, so this only compares your soil and climate numbers with 2,200 real soil records.
+                Search your village or click the map for recommendations from real local data covering 40 crops.</p>
+            {% endif %}
+
             <!-- Recommendations List -->
             <div class="mb-4">
                 <h5 class="fw-bold text-secondary mb-3">Top Recommended Crops</h5>
-                
+
                 {% for item in result %}
                 <div class="mb-3 p-3 bg-light rounded-3 border-start border-4 {% if loop.index == 1 %}border-success{% elif loop.index == 2 %}border-primary{% else %}border-warning{% endif %}">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="fw-bold fs-5 text-dark">{{ item.crop }}</span>
                         <span class="badge {% if loop.index == 1 %}bg-success{% elif loop.index == 2 %}bg-primary{% else %}bg-warning text-dark{% endif %}">
-                            Confidence: {{ (item.confidence * 100)|round(1) }}%
+                            {{ 'Suitability' if mode == 'location' else 'Confidence' }}: {{ (item.confidence * 100)|round(1) }}%
                         </span>
                     </div>
                     
@@ -141,7 +177,19 @@
                 </div>
                 {% endfor %}
             </div>
-            
+
+            {% if mode == 'location' and other_crops %}
+            <div class="mb-4 p-3 border rounded-3">
+                <h6 class="fw-bold text-secondary mb-1"><i class="fa-solid fa-apple-whole text-success me-1"></i> Fruit &amp; other crops that suit this climate</h6>
+                <p class="small text-muted mb-2">Climate and pH fit only (FAO EcoCrop, adjusted for your elevation). Government district records barely cover fruit, so these aren't checked against what's actually grown nearby, and they don't account for market or irrigation.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for o in other_crops %}
+                    <span class="badge bg-light text-dark border" title="Temperature {{ o.temp_fit }}, rainfall {{ o.rain_fit }}, soil pH {{ o.ph_fit }}">{{ o.crop }} &middot; {{ (o.fit * 100)|round|int }}% fit</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Explainable AI Charts Row -->
             <h5 class="fw-bold text-secondary mb-3">Explainable AI Insights</h5>
             <div class="row g-3">
@@ -163,6 +211,7 @@
                     </div>
                 </div>
             </div>
+            {% with why_module='Crop Recommendation', why_inputs=inputs, why_mode=mode %}{% include '_why_feedback.html' %}{% endwith %}
         </div>
         {% else %}
         <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
@@ -206,16 +255,30 @@
             updateCoordinates(initialLat, initialLng);
         }
         
+        const markChosen = () => { document.getElementById('location_chosen').value = '1'; };
+
         map.on('click', function(e) {
             marker.setLatLng(e.latlng);
             updateCoordinates(e.latlng.lat, e.latlng.lng);
+            window.locSearchSetText('Pinned on map');
+            markChosen();
             fetchSoilGridData(e.latlng.lat, e.latlng.lng);
         });
-        
+
         marker.on('dragend', function(e) {
             const position = marker.getLatLng();
             updateCoordinates(position.lat, position.lng);
+            window.locSearchSetText('Pinned on map');
+            markChosen();
             fetchSoilGridData(position.lat, position.lng);
+        });
+
+        document.addEventListener('location-selected', function(e) {
+            const p = e.detail;
+            markChosen();
+            marker.setLatLng([p.lat, p.lng]);
+            map.setView([p.lat, p.lng], 11);
+            fetchSoilGridData(p.lat, p.lng);
         });
     });
     
@@ -224,23 +287,39 @@
         document.getElementById('longitude').value = lng.toFixed(6);
     }
     
+    let fillToken = 0;
     function fetchSoilGridData(lat, lng) {
+        const token = ++fillToken;
+        const status = document.getElementById('loc-fill-status');
+        const say = (html, cls) => { if (token === fillToken) { status.className = 'small mb-2 ' + cls; status.innerHTML = html; } };
+        say('Fetching real climate records for this spot…', 'text-muted');
+
         fetch(`/api/soil-grids?lat=${lat}&lng=${lng}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.error) return;
-                document.getElementById('nitrogen').value = Math.round(data.nitrogen);
-                document.getElementById('phosphorus').value = Math.round(data.phosphorus);
-                document.getElementById('potassium').value = Math.round(data.potassium);
-                document.getElementById('ph').value = data.ph;
+            .then(res => res.json().then(data => ({ ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok || data.error) { say(data.error || 'Climate lookup failed. Enter the values manually.', 'text-danger'); return; }
+                if (token !== fillToken) return;
                 document.getElementById('temperature').value = data.temperature;
                 document.getElementById('humidity').value = data.humidity;
                 document.getElementById('rainfall').value = data.rainfall;
+                say(`<i class="fa-solid fa-circle-check text-success me-1"></i>Temperature ${data.temperature}°C, humidity ${data.humidity}% and rainfall ${data.rainfall} mm/month (rainy-season average) filled from real weather records, ${data.period}. Looking up soil pH…`, 'text-muted');
+                return fetch(`/api/soil-ph?lat=${lat}&lng=${lng}`).then(r => r.json().then(d => ({ ok: r.ok, d })));
             })
-            .catch(err => console.error("Error fetching soil grid data:", err));
+            .then(res => {
+                if (!res || token !== fillToken) return;
+                const base = status.innerHTML.replace(' Looking up soil pH…', '');
+                const npk = ' <strong>N, P and K can’t be measured from a map</strong>: enter them from your soil test card, or scan it below.';
+                if (res.ok && res.d.ph) {
+                    document.getElementById('ph').value = res.d.ph;
+                    say(base + ` Soil pH ${res.d.ph} from the ISRIC SoilGrids dataset.` + npk, 'text-muted');
+                } else {
+                    say(base + ' Soil pH was not available for this spot, so enter it manually.' + npk, 'text-muted');
+                }
+            })
+            .catch(err => { console.error(err); say('Could not reach the data services. Enter the values manually.', 'text-danger'); });
     }
     
-    function speakResults() {
+    function speakResults(btn) {
         let text = "Here are your crop recommendations. ";
         const crops = {{ result|tojson if result else '[]' }};
         if (crops.length === 0) return;
@@ -251,9 +330,7 @@
             text += `${cleanExplanation} `;
         });
         
-        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
-        let audio = new Audio(audioUrl);
-        audio.play();
+        speakText(text, btn);
     }
 </script>
 

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ field.name }} - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="header-card mb-4 p-4 d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div>
+        <a href="{{ url_for('fields') }}" class="text-muted small text-decoration-none d-inline-block mb-1">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to fields
+        </a>
+        <h1 class="h3 fw-bold text-success mb-1">{{ field.name }}</h1>
+        <p class="text-muted mb-0">
+            {% if field.area %}{{ field.area }} ha{% endif %}
+            {% if field.soil_type %} &middot; {{ field.soil_type }} soil{% endif %}
+            {% if field.location_text %} &middot; {{ field.location_text }}{% endif %}
+        </p>
+        {% if field.notes %}<p class="small text-muted fst-italic mt-1 mb-0">"{{ field.notes }}"</p>{% endif %}
+    </div>
+    <form action="{{ url_for('field_delete', field_id=field.id) }}" method="POST" onsubmit="return confirm('Remove this field? Linked calendars/ledger entries are kept, just unassigned.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash me-1"></i> Remove Field</button>
+    </form>
+</div>
+
+<!-- Financial Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <h6 class="text-muted small mb-1">Total Expenses</h6>
+            <h4 class="fw-bold text-dark mb-0">₹{{ "{:,.2f}".format(summary.total_expense) }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <h6 class="text-muted small mb-1">Total Revenue</h6>
+            <h4 class="fw-bold text-dark mb-0">₹{{ "{:,.2f}".format(summary.total_revenue) }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <h6 class="text-muted small mb-1">Net Profit / Loss</h6>
+            <h4 class="fw-bold mb-0" style="color: {% if summary.net_profit >= 0 %}#2e7d32{% else %}#c62828{% endif %};">₹{{ "{:,.2f}".format(summary.net_profit) }}</h4>
+        </div>
+    </div>
+</div>
+
+<!-- Linked Crop Calendars -->
+<div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--border-radius);">
+    <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-calendar-days me-1"></i> Crop Calendars on this Field</h5>
+    {% if summary.calendars %}
+    <div class="d-flex flex-column gap-2">
+        {% for cal in summary.calendars %}
+        <a href="{{ url_for('crop_calendar_detail', calendar_id=cal.id) }}" class="text-decoration-none">
+            <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                <span class="text-dark fw-semibold">{{ cal.crop.capitalize() }}</span>
+                <span class="small text-muted">Sown {{ cal.sowing_date }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">No crop calendars tagged to this field yet. <a href="{{ url_for('crop_calendar') }}">Create one</a> and select this field.</p>
+    {% endif %}
+</div>
+
+<!-- Linked Ledger Entries -->
+<div class="card border-0 shadow-sm p-4" style="border-radius: var(--border-radius);">
+    <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-book me-1"></i> Ledger Entries on this Field</h5>
+    {% if summary.ledger_entries %}
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="text-secondary small">Type</th>
+                    <th class="text-secondary small">Date</th>
+                    <th class="text-secondary small">Category</th>
+                    <th class="text-secondary small text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in summary.ledger_entries %}
+                <tr>
+                    <td><span class="badge rounded-pill {% if e.entry_type == 'expense' %}bg-danger{% else %}bg-success{% endif %}">{{ 'Expense' if e.entry_type == 'expense' else 'Sale' }}</span></td>
+                    <td><small class="text-muted">{{ e.entry_date }}</small></td>
+                    <td>{{ e.category }}</td>
+                    <td class="text-end {% if e.entry_type == 'expense' %}text-danger{% else %}text-success{% endif %} fw-semibold">
+                        {{ '-' if e.entry_type == 'expense' else '+' }}₹{{ "{:,.2f}".format(e.amount) }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">No ledger entries tagged to this field yet. <a href="{{ url_for('ledger') }}">Log one</a> and select this field.</p>
+    {% endif %}
+</div>
+{% endblock %}

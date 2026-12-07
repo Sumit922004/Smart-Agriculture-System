@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Which Crop Earns Most - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card prediction-form-card p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="fa-solid fa-scale-balanced text-success fs-3"></i>
+                <h4 class="fw-bold text-success mb-0">Which Crop Earns Most</h4>
+            </div>
+            <p class="text-muted small">Compares the crops farmers really grow near you: expected harvest, the price they sold
+                for at harvest time, and the government's official cost of growing them.</p>
+
+            <form action="{{ url_for('crop_profit') }}" method="POST" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <input type="hidden" id="latitude" name="latitude" value="{{ inputs.latitude if inputs.latitude is not none else '' }}">
+                    <input type="hidden" id="longitude" name="longitude" value="{{ inputs.longitude if inputs.longitude is not none else '' }}">
+                    {% with ls_lat='#latitude', ls_lng='#longitude', ls_input_name='location_name', ls_value=inputs.location_name, ls_clear_on_type=true, ls_required=true, ls_label='Your farm or village' %}{% include '_location_search.html' %}{% endwith %}
+                </div>
+                <div class="mb-3">
+                    <label for="season" class="form-label small fw-semibold">Season you are planning</label>
+                    <select class="form-select bg-light" id="season" name="season">
+                        {% for s in seasons %}
+                        <option value="{{ s }}" {% if inputs.season == s %}selected{% endif %}>{{ s }}{% if s == 'Kharif' %} (June-October, monsoon){% elif s == 'Rabi' %} (November-March, winter){% else %} (March-June){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="acres" class="form-label small fw-semibold">Your land (acres)</label>
+                    <input type="number" class="form-control bg-light" id="acres" name="acres" min="0.1" max="1000" step="0.1" value="{{ inputs.acres }}">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2.5">Compare crops <i class="fa-solid fa-scale-balanced ms-1"></i></button>
+            </form>
+
+            <div class="border-top mt-4 pt-3 text-muted small">
+                <strong>How profit is worked out:</strong> expected harvest × harvest-time price − cost.
+                Cost is the government's official cost of production (CACP): seed, fertilizer, pesticide, hired labour,
+                machinery, irrigation and the value of your family's own work. Rent for your own land is not included.
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        {% if result %}
+        {% set top = result.ranked[0] if result.ranked else none %}
+        <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--border-radius);" id="profit-card">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <span class="badge bg-success-subtle text-success mb-2"><i class="fa-solid fa-database me-1"></i>Real data · official costs</span>
+                    <h5 class="fw-bold text-success mb-1">{{ result.season }} season near {{ result.district }}, {{ result.state }}</h5>
+                    <p class="small text-muted mb-0">Per acre. Crops grown in {{ result.district }} district{% if result.km > 15 %} ({{ result.km }} km from your location){% endif %} and nearby.
+                        {% if result.weather %}Typical season weather here: {{ result.weather.rain_mm }} mm rain, {{ result.weather.temp_c }} °C ({{ result.weather.years }}).{% endif %}</p>
+                </div>
+                <button type="button" class="btn btn-outline-success btn-sm text-nowrap" data-listen="#profit-summary"><i class="fa-solid fa-volume-high me-1"></i> Listen</button>
+            </div>
+
+            {% if top %}
+            <div class="alert {% if top.profit_acre > 0 %}alert-success{% else %}alert-warning{% endif %} border-0 mb-3">
+                {% if top.profit_acre > 0 %}
+                <div class="fw-bold">Expected to earn most: {{ top.label }}, about ₹{{ top.profit_acre|inr }} profit per acre{% if result.acres != 1 %} (₹{{ top.profit_total|inr }} on your {{ result.acres }} acres){% endif %}.</div>
+                {% if top.clear_winner %}
+                <div class="small">It stays ahead even in a bad season (₹{{ top.profit_low|inr }} per acre with a low harvest and low price).</div>
+                {% else %}
+                <div class="small">But it is close: {{ result.ranked[1].label }} could earn as much. Look at the bad-season column before deciding.</div>
+                {% endif %}
+                {% else %}
+                <div class="fw-bold">At recent prices, none of the usual {{ result.season }} crops here is expected to cover the full official cost.</div>
+                <div class="small">The official cost includes the value of your family's own work, so "loss" can still mean some cash income. Compare with the income column.</div>
+                {% endif %}
+                {% if result.safest and result.safest != top.label %}
+                <div class="small mt-1"><i class="fa-solid fa-shield-halved me-1"></i>Safest choice in a bad season: {{ result.safest }}.</div>
+                {% endif %}
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle small mb-1">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Crop</th>
+                            <th class="text-end">Harvest<br><span class="fw-normal text-muted">quintal/acre</span></th>
+                            <th class="text-end">Price at harvest<br><span class="fw-normal text-muted">₹/quintal</span></th>
+                            <th class="text-end">Income</th>
+                            <th class="text-end">Cost</th>
+                            <th class="text-end">Profit<br><span class="fw-normal text-muted">bad season</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in result.ranked %}
+                        <tr>
+                            <td>
+                                <span class="fw-semibold">{{ r.label }}</span>
+                                {% if r.sold_as %}<div class="text-muted" style="font-size: .75rem;">sold as {{ r.sold_as }}</div>{% endif %}
+                                {% if r.nearby %}<div class="text-muted" style="font-size: .75rem;">grown in {{ r.grown_in }}, {{ r.grown_km }} km</div>{% endif %}
+                                {% if r.price.volatile %}<div class="text-warning" style="font-size: .75rem;"><i class="fa-solid fa-triangle-exclamation"></i> price swings a lot</div>{% endif %}
+                            </td>
+                            <td class="text-end">{{ '%.1f'|format(r.yield_q_acre) }}<div class="text-muted" style="font-size: .75rem;">{{ '%.1f'|format(r.yield_low) }}–{{ '%.1f'|format(r.yield_high) }}</div></td>
+                            <td class="text-end">{{ r.price.price|inr }}<div class="text-muted" style="font-size: .75rem;">{{ r.price.low|inr }}–{{ r.price.high|inr }}</div>
+                                {% if r.msp %}<div class="{% if r.msp > r.price.price %}text-primary{% else %}text-muted{% endif %}" style="font-size: .75rem;">MSP {{ r.msp|inr }}</div>{% endif %}</td>
+                            <td class="text-end">₹{{ r.income_acre|inr }}</td>
+                            <td class="text-end">₹{{ r.cost_acre|inr }}</td>
+                            <td class="text-end fw-bold {% if r.profit_acre >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if r.profit_acre < 0 %}loss {% endif %}₹{{ r.profit_acre|inr|replace('-', '') }}
+                                <div class="fw-normal {% if r.profit_low >= 0 %}text-muted{% else %}text-danger{% endif %}" style="font-size: .75rem;">{% if r.profit_low < 0 %}loss {% endif %}₹{{ r.profit_low|inr|replace('-', '') }}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted mb-0" style="font-size: .75rem;">Small grey numbers are the likely range. "Bad season" = low harvest and the lowest harvest-time price of the last two years.
+                <span class="text-primary">Blue MSP</span> = the government support price is above the recent market price; check if procurement runs in your area.</p>
+            {% endif %}
+
+            {% if result.income_only %}
+            <h6 class="fw-bold text-secondary mt-4 mb-1">High-value crops: income only</h6>
+            <p class="small text-muted mb-2">These are not ranked by profit. Their only official cost figures are from 2013-18, and their costs
+                (mostly labour) have risen much faster since, so a profit figure would look better than it really is.</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle small">
+                    <thead class="table-light"><tr><th>Crop</th><th class="text-end">Harvest q/acre</th><th class="text-end">Price at harvest ₹/q</th><th class="text-end">Income per acre</th><th>Old official cost</th></tr></thead>
+                    <tbody>
+                        {% for r in result.income_only %}
+                        <tr>
+                            <td><span class="fw-semibold">{{ r.label }}</span>
+                                {% if r.nearby %}<div class="text-muted" style="font-size: .75rem;">grown in {{ r.grown_in }}, {{ r.grown_km }} km</div>{% endif %}
+                                {% if r.price.volatile %}<div class="text-warning" style="font-size: .75rem;"><i class="fa-solid fa-triangle-exclamation"></i> price swings a lot</div>{% endif %}</td>
+                            <td class="text-end">{{ '%.1f'|format(r.yield_q_acre) }}</td>
+                            <td class="text-end">{{ r.price.price|inr }}<div class="text-muted" style="font-size: .75rem;">{{ r.price.low|inr }}–{{ r.price.high|inr }}</div></td>
+                            <td class="text-end">₹{{ r.income_acre|inr }}</td>
+                            <td class="text-muted">{% if r.old_cost %}₹{{ r.old_cost[0]|inr }}/q ({{ r.old_cost[1] }}, {{ r.old_cost[2] }}){% else %}not published{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if result.no_price or result.perennial or result.odd_records %}
+            <div class="small text-muted mt-2">
+                <div class="fw-semibold">Also grown here, but not compared:</div>
+                <ul class="mb-0 ps-3">
+                    {% if result.no_price %}<li>{{ result.no_price|join(', ') }}: not enough mandi price reports.</li>{% endif %}
+                    {% if result.perennial %}<li>{{ result.perennial|join(', ') }}: orchard or year-long crops, which need a multi-year comparison.</li>{% endif %}
+                    {% if result.odd_records %}<li>{{ result.odd_records|join(', ') }}: the district's records look inconsistent with the rest of India.</li>{% endif %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <details class="small mt-3">
+                <summary class="fw-semibold text-success" style="cursor: pointer;"><i class="fa-solid fa-calculator me-1"></i> See each crop's calculation</summary>
+                <ul class="mt-2 ps-3">
+                    {% for r in result.ranked %}
+                    <li class="mb-1"><strong>{{ r.label }}:</strong> harvest from the {{ r.yield_source }}; price = median of {{ r.price.months }} monthly all-India mandi prices,
+                        {{ r.price.from }} to {{ r.price.to }} ({{ 'harvest months' if r.price.basis == 'harvest' else r.price.basis }}, about {{ r.price.markets }} mandis each);
+                        cost = {{ r.cost_note }}.</li>
+                    {% endfor %}
+                </ul>
+                <p class="mb-0 text-muted">Sources: <a href="https://data.gov.in" target="_blank" rel="noopener">data.gov.in</a> (Agmarknet mandi prices; CACP cost of production;
+                    district crop statistics), NASA POWER weather.</p>
+            </details>
+
+            <div class="alert alert-light border small mt-3 mb-0">
+                <i class="fa-solid fa-user-check text-success me-1"></i>Before changing crops, talk to your nearest Krishi Vigyan Kendra (KVK) or
+                call the Kisan Call Centre, <a href="tel:18001801551" class="notranslate">1800-180-1551</a> (free).
+                Seed availability, water and your own market matter as much as these numbers.
+            </div>
+
+            <div id="profit-summary" class="d-none">
+                {% if top %}
+                {{ result.season }} season near {{ result.district }}.
+                {% if top.profit_acre > 0 %}The crop expected to earn most is {{ top.label }}, about {{ top.profit_acre|round|int }} rupees profit per acre, and {{ top.profit_low|round|int }} rupees in a bad season.
+                {% else %}At recent prices, none of these crops is expected to cover the full official cost.{% endif %}
+                {% for r in result.ranked[1:4] %}{{ r.label }}: {% if r.profit_acre < 0 %}a loss of {{ (-r.profit_acre)|round|int }}{% else %}{{ r.profit_acre|round|int }}{% endif %} rupees per acre. {% endfor %}
+                {% if result.safest %}Safest in a bad season: {{ result.safest }}.{% endif %}
+                Before changing crops, talk to your nearest Krishi Vigyan Kendra.
+                {% endif %}
+            </div>
+
+            {% with why_module='Crop Profit' %}{% include '_why_feedback.html' %}{% endwith %}
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center text-muted" style="border-radius: var(--border-radius);">
+            <i class="fa-solid fa-scale-balanced fs-1 text-success opacity-50 mb-3"></i>
+            <h5 class="fw-bold">Pick your village and season</h5>
+            <p class="small mb-0">You will see the crops grown around you, ranked by expected profit per acre, with the bad-season figure next to each.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

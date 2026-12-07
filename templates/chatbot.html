@@ -17,7 +17,7 @@
                 </span>
             </div>
         </div>
-        
+
         <!-- Chat Container -->
         <div class="chat-container">
             <!-- Chat Header -->
@@ -30,7 +30,7 @@
                     <small class="text-white-50"><i class="fa-solid fa-circle text-success fs-6" style="font-size: 8px !important;"></i> Online | Ready to help</small>
                 </div>
             </div>
-            
+
             <!-- Chat Messages Scroll Area -->
             <div class="chat-messages d-flex flex-column" id="chat-messages">
                 <!-- Initial Bot Greeting -->
@@ -46,13 +46,13 @@
                     </ul>
                 </div>
             </div>
-            
+
             <!-- Input Area -->
             <div class="chat-input-area">
                 <form onsubmit="event.preventDefault(); sendMessage();" class="d-flex gap-2">
                     <div class="input-group">
                         <input type="text" id="chat-input" class="form-control pe-5 py-2.5" placeholder="Type agricultural question here, or speak..." autocomplete="off" required>
-                        <button type="button" class="voice-btn" onclick="startVoiceInput('chat-input')"><i class="fa-solid fa-microphone"></i></button>
+                        <button type="button" class="voice-btn" onclick="startVoiceInput('chat-input', true)" title="Ask by voice"><i class="fa-solid fa-microphone"></i></button>
                     </div>
                     <button type="submit" class="btn btn-success px-4" id="chat-send-btn">
                         Send <i class="fa-solid fa-paper-plane ms-1"></i>
@@ -68,7 +68,7 @@
 <script>
     // Focus chat input on page load
     document.getElementById('chat-input').focus();
-    
+
     // Automatically parse initial markdown response inside the bot bubble
     document.addEventListener('DOMContentLoaded', function() {
         const botBubble = document.querySelector('.chat-bubble.bot');

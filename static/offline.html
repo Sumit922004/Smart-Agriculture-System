@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - AgriSmart AI</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f8e9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #263238;
+            text-align: center;
+            padding: 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            max-width: 420px;
+        }
+        .icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: rgba(46,125,50,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.8rem;
+        }
+        h1 { font-size: 1.3rem; color: #2e7d32; margin: 0 0 0.5rem; }
+        p { color: #546e7a; font-size: 0.95rem; line-height: 1.5; margin: 0 0 1.5rem; }
+        button {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.7rem 1.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon">📡</div>
+        <h1>You're Offline</h1>
+        <p>AgriSmart AI needs a connection to load live predictions, weather, and market data. Pages you've already visited may still be available from your device's cache.</p>
+        <button onclick="window.location.reload()">Try Again</button>
+    </div>
+</body>
+</html>

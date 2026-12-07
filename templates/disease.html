@@ -19,9 +19,11 @@
             <p class="text-muted small">Upload a photograph of a plant leaf (Tomato, Potato, Apple, or Corn) to run CNN diagnostics and identify symptoms.</p>
             
             <form action="{{ url_for('disease_prediction') }}" method="POST" enctype="multipart/form-data" class="mt-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <!-- Location Map Coordinate Input -->
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold text-success"><i class="fa-solid fa-map-location-dot me-1"></i> Pin Outbreak Location on Map</label>
+                    {% with ls_lat='#latitude', ls_lng='#longitude', ls_label='Search where the outbreak is (village, town or district)' %}{% include '_location_search.html' %}{% endwith %}
+                    <label class="form-label small text-muted mb-1"><i class="fa-solid fa-map-location-dot me-1"></i> Or click the map to pin the exact field</label>
                     <div id="map" style="height: 180px; border-radius: 12px; border: 1px solid #ced4da;" class="mb-2"></div>
                     <div class="row g-2">
                         <div class="col-6">
@@ -33,6 +35,19 @@
                             <input type="text" class="form-control form-control-sm" id="longitude" name="longitude" placeholder="Longitude" value="{{ inputs.longitude if inputs and 'longitude' in inputs else '' }}" readonly>
                         </div>
                     </div>
+                </div>
+
+                <!-- Crop first: the upload below submits as soon as a photo is chosen -->
+                <div class="mb-3">
+                    <label for="crop" class="form-label small fw-semibold text-success"><i class="fa-solid fa-seedling me-1"></i> Which crop is this leaf from?</label>
+                    <select class="form-select form-select-sm bg-light" id="crop" name="crop">
+                        <option value="">Not sure (check all 4 crops)</option>
+                        <option value="Apple">Apple</option>
+                        <option value="Corn">Corn (maize)</option>
+                        <option value="Potato">Potato</option>
+                        <option value="Tomato">Tomato</option>
+                    </select>
+                    <div class="form-text small">Choosing the crop makes the result more accurate. The same fungus can look alike on potato and tomato.</div>
                 </div>
 
                 <!-- Styled Drag & Drop File Input -->
@@ -86,7 +101,7 @@
         <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: var(--border-radius);">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="fw-bold text-success mb-0">Diagnostic Report</h4>
-                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakDiagnostics()"><i class="fa-solid fa-volume-high me-1"></i> Speak Report</button>
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="speakDiagnostics(this)"><i class="fa-solid fa-volume-high me-1"></i> Listen</button>
             </div>
             
             <!-- Health Status Banner -->
@@ -105,6 +120,17 @@
                 </div>
             </div>
             
+            {% if result.nearby_reports is defined %}
+            <div class="alert {% if result.nearby_reports.outbreak %}alert-danger{% elif result.nearby_reports.others %}alert-warning{% else %}alert-light border{% endif %} small py-2">
+                <i class="fa-solid fa-people-group me-1"></i>
+                {% if result.nearby_reports.others %}
+                {{ result.nearby_reports.others }} other farmer(s) within {{ outbreak_km }} km also found this in the last {{ outbreak_days }} days{% if result.nearby_reports.outbreak %}: it is spreading in your area{% endif %}.
+                {% else %}
+                No other farmer within {{ outbreak_km }} km has reported this in the last {{ outbreak_days }} days. Your report now helps warn farmers near you.
+                {% endif %}
+            </div>
+            {% endif %}
+
             {% if result.status != 'Healthy' %}
             <!-- Symptoms -->
             <div class="mb-4">
@@ -151,6 +177,7 @@
                 </p>
             </div>
             {% endif %}
+            {% with why_module='Disease Prediction' %}{% include '_why_feedback.html' %}{% endwith %}
         </div>
         {% else %}
         <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center" 
@@ -197,11 +224,18 @@
         map.on('click', function(e) {
             marker.setLatLng(e.latlng);
             updateCoordinates(e.latlng.lat, e.latlng.lng);
+            window.locSearchSetText('Pinned on map');
         });
-        
+
         marker.on('dragend', function(e) {
             const position = marker.getLatLng();
             updateCoordinates(position.lat, position.lng);
+            window.locSearchSetText('Pinned on map');
+        });
+
+        document.addEventListener('location-selected', function(e) {
+            marker.setLatLng([e.detail.lat, e.detail.lng]);
+            map.setView([e.detail.lat, e.detail.lng], 11);
         });
     });
     
@@ -219,7 +253,7 @@
         const loadingDiv = document.getElementById('upload-loading');
         
         if (display) {
-            display.innerText = "Selected: " + file.name;
+            display.innerText = T('Selected:') + ' ' + file.name;
             display.classList.remove('d-none');
         }
         
@@ -239,7 +273,7 @@
         }, 400);
     }
     
-    function speakDiagnostics() {
+    function speakDiagnostics(btn) {
         const disease = "{{ result.disease if result else '' }}";
         const status = "{{ result.status if result else '' }}";
         const confidence = "{{ result.confidence if result else '' }}";
@@ -258,9 +292,7 @@
             text += "Your plant specimen appears healthy. No leaf anomalies, molds, or spot markings were flagged.";
         }
         
-        const audioUrl = `/api/speak?text=${encodeURIComponent(text)}&lang={{ session.get('lang', 'en') }}`;
-        let audio = new Audio(audioUrl);
-        audio.play();
+        speakText(text, btn);
     }
 </script>
 {% endblock %}

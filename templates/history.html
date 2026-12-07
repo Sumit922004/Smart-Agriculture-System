@@ -22,6 +22,7 @@
                     <th class="text-secondary small">Timestamp</th>
                     <th class="text-secondary small">Input Configuration</th>
                     <th class="text-secondary small">Prediction Output</th>
+                    <th class="text-secondary small">Was it correct?</th>
                     <th class="text-secondary text-end small">Report Document</th>
                 </tr>
             </thead>
@@ -85,6 +86,23 @@
                             </strong>
                         </div>
                     </td>
+                    <td style="min-width: 190px;">
+                        {% if log.module_name in ratable %}
+                        {% set fb = feedback.get(log.id, {}) %}
+                        <div class="hist-fb" data-prediction-id="{{ log.id }}">
+                            <select class="form-select form-select-sm mb-1 hist-fb-verdict" aria-label="Was it correct?">
+                                <option value="" {% if not fb %}selected{% endif %}>Not rated yet</option>
+                                <option value="yes" {% if fb.verdict == 'yes' %}selected{% endif %}>Yes, correct</option>
+                                <option value="partly" {% if fb.verdict == 'partly' %}selected{% endif %}>Partly</option>
+                                <option value="no" {% if fb.verdict == 'no' %}selected{% endif %}>No, wrong</option>
+                            </select>
+                            <input type="text" class="form-control form-control-sm mb-1 hist-fb-actual" maxlength="300"
+                                   value="{{ fb.actual or '' }}" placeholder="What actually happened?" aria-label="What actually happened?">
+                            <button type="button" class="btn btn-sm btn-outline-success w-100 hist-fb-save">Save</button>
+                            <div class="small hist-fb-status"></div>
+                        </div>
+                        {% endif %}
+                    </td>
                     <td class="text-end">
                         <a href="{{ url_for('download_report', prediction_id=log.id) }}" class="btn btn-sm btn-outline-success">
                             <i class="fa-solid fa-file-pdf me-1"></i> Download Report
@@ -93,7 +111,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="5" class="text-center py-5 text-muted">
+                    <td colspan="6" class="text-center py-5 text-muted">
                         <i class="fa-solid fa-folder-open fs-1 d-block mb-3 text-black-50"></i>
                         <h5>No historical logs found</h5>
                         <p class="small text-muted mb-0">Log in to different modules and run analyses to compile history reports.</p>
@@ -104,4 +122,28 @@
         </table>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('.hist-fb').forEach(function (box) {
+        box.querySelector('.hist-fb-save').addEventListener('click', function () {
+            const status = box.querySelector('.hist-fb-status');
+            const verdict = box.querySelector('.hist-fb-verdict').value;
+            if (!verdict) { status.className = 'small hist-fb-status text-danger'; status.textContent = T('Choose Yes, Partly or No first.'); return; }
+            status.className = 'small hist-fb-status text-muted'; status.textContent = T('Saving...');
+            fetch('/api/feedback', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken()},
+                body: JSON.stringify({prediction_id: parseInt(box.dataset.predictionId, 10), verdict: verdict,
+                                      actual: box.querySelector('.hist-fb-actual').value})
+            }).then(r => r.json().then(d => ({ok: r.ok, d})))
+              .then(({ok, d}) => {
+                  status.className = 'small hist-fb-status ' + (ok ? 'text-success' : 'text-danger');
+                  status.textContent = ok ? T('Saved. Thank you!') : (d.error || T('Could not save.'));
+              })
+              .catch(() => { status.className = 'small hist-fb-status text-danger'; status.textContent = T('Could not save.'); });
+        });
+    });
+</script>
 {% endblock %}

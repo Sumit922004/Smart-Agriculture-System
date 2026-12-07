@@ -11,20 +11,24 @@
                  style="background: linear-gradient(135deg, #1b5e20, #2e7d32); min-height: 550px;">
                 <div>
                     <h3 class="fw-bold mb-3"><i class="fa-solid fa-leaf me-2"></i>AgriSmart AI</h3>
-                    <p class="text-white-50">Create your account to store prediction histories, monitor soil conditions, and track local market pricing trends.</p>
+                    <p class="text-white-50">Free. Your results and farm alerts are saved to your account.</p>
                 </div>
                 <div class="mb-4">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <i class="fa-solid fa-cloud-sun-rain text-success bg-white rounded-circle p-1 fs-5"></i>
-                        <span>Integrate Weather Forecasts</span>
+                        <span>Weather alerts for your farm: when to spray, irrigate or hold fertilizer</span>
                     </div>
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <i class="fa-solid fa-download text-success bg-white rounded-circle p-1 fs-5"></i>
-                        <span>Download PDF Prediction Logs</span>
+                        <i class="fa-solid fa-indian-rupee-sign text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>Live mandi prices and the best mandi to sell at</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <i class="fa-solid fa-leaf text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>Check a leaf photo for disease</span>
                     </div>
                     <div class="d-flex align-items-center gap-3">
-                        <i class="fa-solid fa-microphone text-success bg-white rounded-circle p-1 fs-5"></i>
-                        <span>Hands-free Voice Form Fill</span>
+                        <i class="fa-solid fa-globe text-success bg-white rounded-circle p-1 fs-5"></i>
+                        <span>In your language, with voice</span>
                     </div>
                 </div>
                 <div>
@@ -40,6 +44,7 @@
                 </div>
                 
                 <form action="{{ url_for('register') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label for="username" class="form-label fw-semibold">Username</label>
                         <div class="input-group">

@@ -8,132 +8,130 @@
 {% endblock %}
 
 {% block content %}
-<!-- Header Row -->
+<!-- Greeting + this farm's weather -->
 <div class="header-card d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
     <div>
-        <h1 class="h3 fw-bold text-success mb-1">Hello, {{ current_user }}!</h1>
-        <p class="text-muted mb-0">Welcome to your Smart Agriculture control center. Here are your latest predictions and analytical summaries.</p>
+        <h2 class="h4 fw-bold text-success mb-1">Hello, <span class="notranslate">{{ current_user }}</span>!</h2>
+        {% if farm_saved %}
+        <p class="text-muted mb-0">Here is what matters for <strong>{{ farm_name }}</strong> today.</p>
+        {% else %}
+        <p class="text-muted mb-0">Save your farm location to get weather alerts, outbreak warnings and local advice.</p>
+        {% endif %}
     </div>
-    <div class="d-flex align-items-center gap-3">
-        <div class="text-end d-none d-sm-block">
-            <span class="d-block text-secondary small">Current Date</span>
-            <span class="fw-semibold">{{ weather.city }}, India</span>
+    {% if weather %}
+    <a href="{{ url_for('weather_analysis') }}" class="weather-chip text-decoration-none">
+        <i class="fa-solid fa-cloud-sun fs-3"></i>
+        <div>
+            <span class="d-block fw-bold fs-5" style="line-height: 1.1;">{{ weather.temp }}°C</span>
+            <small>{{ weather.description }}</small>
         </div>
-        <div class="bg-success text-white rounded-3 px-3 py-2 d-flex align-items-center gap-2">
-            <i class="fa-solid fa-cloud-sun fs-4"></i>
-            <div>
-                <span class="d-block fw-bold fs-5 mb-0" style="line-height: 1;">{{ weather.temp }}°C</span>
-                <small class="text-white-50" style="font-size: 0.75rem;">{{ weather.description }}</small>
-            </div>
-        </div>
-    </div>
+    </a>
+    {% else %}
+    <a href="{{ url_for('notification_settings') }}" class="btn btn-primary"><i class="fa-solid fa-location-dot me-1"></i> Set my farm location</a>
+    {% endif %}
 </div>
 
-<!-- Unified Farm Health, Risk & Alerts Panel -->
 <div class="row g-4 mb-4">
-    <!-- Farm Health Score Progress Ring -->
-    <div class="col-lg-4">
-        <div class="card border-0 shadow-sm p-4 h-100 text-center bg-white" style="border-radius: var(--border-radius);">
-            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-heart-pulse me-1"></i> Unified Farm Health</h5>
-            <div class="d-flex flex-column align-items-center justify-content-center my-3 position-relative">
-                <!-- Circular Progress Ring SVG -->
-                <svg width="150" height="150" viewBox="0 0 150 150" style="transform: rotate(-90deg);">
-                    <circle cx="75" cy="75" r="60" stroke="#f1f8e9" stroke-width="12" fill="transparent" />
-                    <circle cx="75" cy="75" r="60" stroke="{% if health_score >= 75 %}#2e7d32{% elif health_score >= 50 %}#ffc107{% else %}#d32f2f{% endif %}" 
-                            stroke-width="12" fill="transparent" 
-                            stroke-dasharray="377" 
-                            stroke-dashoffset="{{ 377 - (377 * health_score) / 100 }}" 
-                            stroke-linecap="round"
-                            style="transition: stroke-dashoffset 1s ease-out;" />
-                </svg>
-                <div class="position-absolute d-flex flex-column align-items-center justify-content-center" style="top: 0; left: 0; width: 100%; height: 150px;">
-                    <span class="fs-1 fw-extrabold text-dark mb-0">{{ health_score }}</span>
-                    <small class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem;">Health Index</small>
-                </div>
-            </div>
-            <p class="small text-muted mb-0 mt-2">
-                {% if health_score >= 75 %}
-                <strong>Excellent rating!</strong> Soil nutrition, climate parameters, and pest threats are highly optimized.
-                {% elif health_score >= 50 %}
-                <strong>Moderate rating.</strong> Mild environmental stress or soil nutrient deficiency is affecting crop development.
-                {% else %}
-                <strong>Critical rating.</strong> Active risk thresholds triggered. Inspect alerts and apply agronomic mitigations.
-                {% endif %}
-            </p>
-        </div>
-    </div>
-
-    <!-- Risk Prediction Engine -->
-    <div class="col-lg-5">
-        <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: var(--border-radius);">
-            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-shield-halved me-1"></i> Risk Engine Analytics</h5>
-            <div class="row g-2">
-                <!-- Crop Failure -->
-                <div class="col-6">
-                    <div class="p-2 border rounded bg-light h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small fw-semibold text-secondary">Crop Failure</span>
-                            <span class="badge {% if risks.crop_failure.level == 'Low' %}bg-success{% elif risks.crop_failure.level == 'Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ risks.crop_failure.level }}</span>
-                        </div>
-                        <p class="small mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.2;">{{ risks.crop_failure.mitigation }}</p>
-                    </div>
-                </div>
-                <!-- Pathogen/Disease -->
-                <div class="col-6">
-                    <div class="p-2 border rounded bg-light h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small fw-semibold text-secondary">Disease Risk</span>
-                            <span class="badge {% if risks.disease.level == 'Low' %}bg-success{% elif risks.disease.level == 'Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ risks.disease.level }}</span>
-                        </div>
-                        <p class="small mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.2;">{{ risks.disease.mitigation }}</p>
-                    </div>
-                </div>
-                <!-- Weather Hazards -->
-                <div class="col-6">
-                    <div class="p-2 border rounded bg-light h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small fw-semibold text-secondary">Weather Risk</span>
-                            <span class="badge {% if risks.weather.level == 'Low' %}bg-success{% elif risks.weather.level == 'Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ risks.weather.level }}</span>
-                        </div>
-                        <p class="small mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.2;">{{ risks.weather.mitigation }}</p>
-                    </div>
-                </div>
-                <!-- Market Arbitrage -->
-                <div class="col-6">
-                    <div class="p-2 border rounded bg-light h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small fw-semibold text-secondary">Market Risk</span>
-                            <span class="badge {% if risks.market.level == 'Low' %}bg-success{% elif risks.market.level == 'Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ risks.market.level }}</span>
-                        </div>
-                        <p class="small mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.2;">{{ risks.market.mitigation }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Smart Alerts List -->
-    <div class="col-lg-3">
-        <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: var(--border-radius); overflow-y: auto; max-height: 300px;">
-            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-bell me-1"></i> Active Alerts</h5>
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: var(--border-radius);">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h5 class="fw-bold text-success mb-0"><i class="fa-solid fa-bell me-1"></i> Active Alerts</h5>
+                {% if alerts %}<button type="button" class="btn btn-sm btn-outline-success py-0" data-listen="#alerts-list" title="Listen" aria-label="Listen"><i class="fa-solid fa-volume-high"></i></button>{% endif %}
+            </div>
+            {% if farm_saved %}
+            <p class="small text-muted mb-2">For {{ farm_name }}{% if farm_weather and farm_weather.updated %}, forecast <span class="notranslate">{{ farm_weather.updated }}</span>{% endif %}</p>
+            {% else %}
+            <div class="text-center text-muted py-3">
+                <i class="fa-solid fa-cloud-sun-rain fs-1 text-success opacity-50 mb-2"></i>
+                <p class="small mb-2">Your alerts will appear here: when not to spray, heavy rain, frost, heat,<br class="d-none d-md-inline"> and diseases reported near your farm.</p>
+                <a href="{{ url_for('notification_settings') }}" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-location-dot me-1"></i>Set my farm location</a>
+            </div>
+            {% endif %}
+            {% if farm_weather and farm_weather.error %}
+            <p class="small text-danger mb-2">{{ farm_weather.error }}</p>
+            {% endif %}
             {% if alerts %}
-            <div class="d-flex flex-column gap-2">
+            <div class="d-flex flex-column gap-2" id="alerts-list">
                 {% for alert in alerts %}
-                <div class="alert {% if alert.type == 'danger' %}alert-danger{% else %}alert-warning{% endif %} border-0 p-2.5 mb-0 rounded-3" style="font-size: 0.8rem; line-height: 1.3;">
-                    <span class="d-block fw-bold mb-0.5"><i class="fa-solid {% if alert.type == 'danger' %}fa-triangle-exclamation{% else %}fa-circle-exclamation{% endif %} me-1"></i> {{ alert.category }}</span>
+                {% set cls = {'danger': 'danger', 'warning': 'warning', 'info': 'info', 'success': 'success'}.get(alert.type, 'warning') %}
+                <div class="alert alert-{{ cls }} border-0 p-2.5 mb-0 rounded-3" style="font-size: 0.8rem; line-height: 1.3;">
+                    <span class="d-block fw-bold mb-0.5"><i class="fa-solid {% if cls == 'danger' %}fa-triangle-exclamation{% elif cls == 'success' %}fa-circle-check{% elif cls == 'info' %}fa-circle-info{% else %}fa-circle-exclamation{% endif %} me-1"></i> {{ alert.category }}</span>
                     <span class="text-secondary">{{ alert.message }}</span>
                 </div>
                 {% endfor %}
             </div>
-            {% else %}
+            {% elif farm_saved %}
             <div class="text-center py-4 text-muted">
                 <i class="fa-regular fa-bell-slash fs-2 mb-2 text-success opacity-50"></i>
-                <p class="small mb-0">All environmental and soil parameters are stable. No active alerts.</p>
+                <p class="small mb-0">No active alerts for your farm.</p>
             </div>
+            {% endif %}
+
+            {% if alerts %}
+                {% if notification_channel and notification_channel != 'none' %}
+                <button type="button" class="btn btn-sm btn-outline-success w-100 mt-3" id="send-alert-btn" onclick="sendAlertNotification()">
+                    <i class="fa-solid fa-paper-plane me-1"></i> Send via {{ notification_channel.upper() if notification_channel == 'sms' else 'WhatsApp' }}
+                </button>
+                <div id="send-alert-status" class="small mt-2"></div>
+                {% else %}
+                <a href="{{ url_for('notification_settings') }}" class="small d-block text-center mt-3 text-success text-decoration-none">
+                    <i class="fa-solid fa-bell me-1"></i> Set up phone alerts &rarr;
+                </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    <!-- The farmer's own last soil test -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: var(--border-radius);">
+            <h5 class="fw-bold text-success mb-1"><i class="fa-solid fa-flask me-1"></i> Your soil</h5>
+            {% if soil %}
+            <p class="small text-muted mb-3">From the soil values you entered on {{ soil.date }}.</p>
+            <div class="row g-2 text-center mb-3">
+                {% for label, value in [('N', soil.N), ('P', soil.P), ('K', soil.K), ('pH', soil.ph)] %}
+                <div class="col-3"><div class="soil-tile"><span class="soil-label">{{ label }}</span><span class="soil-value">{{ value }}</span></div></div>
+                {% endfor %}
+            </div>
+            {% if soil.ph < 5.5 %}<p class="small text-warning-emphasis mb-2"><i class="fa-solid fa-triangle-exclamation me-1"></i>pH {{ soil.ph }} is acidic: lime can help. Ask your soil lab for the dose.</p>
+            {% elif soil.ph > 8.0 %}<p class="small text-warning-emphasis mb-2"><i class="fa-solid fa-triangle-exclamation me-1"></i>pH {{ soil.ph }} is alkaline: gypsum or organic matter can help. Ask your soil lab.</p>{% endif %}
+            <a href="{{ url_for('fertilizer_recommendation') }}" class="btn btn-outline-success btn-sm w-100">Get a fertilizer plan for your crop</a>
+            {% else %}
+            <p class="small text-muted">No soil test entered yet. With your Soil Health Card values (N, P, K, pH) the app can suggest crops and a fertilizer plan.</p>
+            <a href="{{ url_for('crop_recommendation') }}" class="btn btn-outline-success btn-sm w-100 mb-2">Enter my soil test</a>
+            <a href="{{ url_for('schemes') }}#scheme-shc" class="small text-success">How to get a free soil test</a>
             {% endif %}
         </div>
     </div>
 </div>
+
+{% if upcoming_tasks %}
+<!-- Upcoming Crop Calendar Tasks -->
+<div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--border-radius);">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-success mb-0"><i class="fa-solid fa-calendar-days me-1"></i> Upcoming Crop Calendar Tasks</h5>
+        <a href="{{ url_for('crop_calendar') }}" class="text-success text-decoration-none fw-bold small">Manage Calendars <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+        {% for task in upcoming_tasks %}
+        <div class="col-md-4">
+            <a href="{{ url_for('crop_calendar_detail', calendar_id=task.calendar_id) }}" class="text-decoration-none">
+                <div class="p-3 bg-light rounded-3 h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <span class="fw-bold text-dark small">{{ task.crop }}{% if task.label %} &middot; {{ task.label }}{% endif %}</span>
+                        <span class="badge {% if task.days_away == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %} rounded-pill">
+                            {% if task.days_away == 0 %}Today{% else %}{{ task.days_away }}d{% endif %}
+                        </span>
+                    </div>
+                    <p class="small text-success fw-semibold mb-1">{{ task.stage }}</p>
+                    <p class="small text-muted mb-0" style="font-size: 0.75rem;">{{ task.tasks[0] }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
 
 <!-- Modules Quick Actions Grid -->
 <h4 class="fw-bold mb-3 text-secondary">Quick Actions</h4>
@@ -145,7 +143,7 @@
                 <h5 class="fw-bold">Crop Recommendation</h5>
                 <p class="text-muted small">Find the top 3 recommended crops for your soil parameters (NPK, pH) & local weather.</p>
             </div>
-            <a href="{{ url_for('crop_recommendation') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+            <a href="{{ url_for('crop_recommendation') }}" class="btn btn-sm btn-success mt-2">Open <i class="fa-solid fa-chevron-right ms-1"></i></a>
         </div>
     </div>
     
@@ -156,7 +154,7 @@
                 <h5 class="fw-bold">Fertilizer Guide</h5>
                 <p class="text-muted small">Calculate NPK deficits and recommend precise fertilizers to correct deficiencies.</p>
             </div>
-            <a href="{{ url_for('fertilizer_recommendation') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+            <a href="{{ url_for('fertilizer_recommendation') }}" class="btn btn-sm btn-success mt-2">Open <i class="fa-solid fa-chevron-right ms-1"></i></a>
         </div>
     </div>
     
@@ -167,7 +165,7 @@
                 <h5 class="fw-bold">Disease Predictor</h5>
                 <p class="text-muted small">Upload photos of crop leaves. We diagnose diseases and generate treatment remedies.</p>
             </div>
-            <a href="{{ url_for('disease_prediction') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+            <a href="{{ url_for('disease_prediction') }}" class="btn btn-sm btn-success mt-2">Open <i class="fa-solid fa-chevron-right ms-1"></i></a>
         </div>
     </div>
     
@@ -178,7 +176,7 @@
                 <h5 class="fw-bold">Yield Forecasting</h5>
                 <p class="text-muted small">Predict expected crop harvest volume (tons per hectare) based on soil and acreage.</p>
             </div>
-            <a href="{{ url_for('yield_prediction') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+            <a href="{{ url_for('yield_prediction') }}" class="btn btn-sm btn-success mt-2">Open <i class="fa-solid fa-chevron-right ms-1"></i></a>
         </div>
     </div>
     
@@ -189,7 +187,7 @@
                 <h5 class="fw-bold">Market Price Predictor</h5>
                 <p class="text-muted small">Forecast future crop rates per quintal (100kg) using regional regression models.</p>
             </div>
-            <a href="{{ url_for('price_prediction') }}" class="btn btn-sm btn-success mt-2">Open Module <i class="fa-solid fa-chevron-right ms-1"></i></a>
+            <a href="{{ url_for('price_prediction') }}" class="btn btn-sm btn-success mt-2">Open <i class="fa-solid fa-chevron-right ms-1"></i></a>
         </div>
     </div>
     
@@ -201,6 +199,39 @@
                 <p class="text-muted small">Chat with our agricultural bot for pest guidance, irrigation tips, and soil tuning.</p>
             </div>
             <a href="{{ url_for('chatbot') }}" class="btn btn-sm btn-success mt-2">Chat Now <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                <h5 class="fw-bold">Crop Calendar</h5>
+                <p class="text-muted small">Get a sowing-to-harvest timeline with the right task for every growth stage.</p>
+            </div>
+            <a href="{{ url_for('crop_calendar') }}" class="btn btn-sm btn-success mt-2">Open <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+                <h5 class="fw-bold">Expense & Profit Ledger</h5>
+                <p class="text-muted small">Log input costs and sale revenue to see whether a season made money.</p>
+            </div>
+            <a href="{{ url_for('ledger') }}" class="btn btn-sm btn-success mt-2">Open <i class="fa-solid fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="stat-icon"><i class="fa-solid fa-store"></i></div>
+                <h5 class="fw-bold">Marketplace</h5>
+                <p class="text-muted small">Post crop for sale or browse listings from other farmers nearby.</p>
+            </div>
+            <a href="{{ url_for('marketplace') }}" class="btn btn-sm btn-success mt-2">Open <i class="fa-solid fa-chevron-right ms-1"></i></a>
         </div>
     </div>
 </div>
@@ -347,7 +378,9 @@
                             <h6 class="fw-bold text-success mb-1">${item.disease}</h6>
                             <small class="d-block text-muted mb-1"><b>Logged:</b> ${item.created_at}</small>
                             <small class="d-block mb-1"><b>Status:</b> <span class="${statusClass} fw-bold">${item.status}</span></small>
-                            <small class="d-block"><b>Confidence:</b> ${item.confidence}%</small>
+                            <small class="d-block mb-2"><b>Confidence:</b> ${item.confidence}%</small>
+                            <small class="d-block text-muted"><i class="fa-solid fa-check text-success"></i> ${item.confirms} &nbsp; <i class="fa-solid fa-xmark text-danger"></i> ${item.disputes}</small>
+                            <a href="/disease-map" class="small">Verify on full map &rarr;</a>
                         </div>
                     `;
                     L.marker([item.lat, item.lng]).addTo(diseaseMap).bindPopup(popupContent);
@@ -444,6 +477,29 @@
         ctx.font = '14px Outfit';
         ctx.textAlign = 'center';
         ctx.fillText(text, ctx.canvas.width / 2, ctx.canvas.height / 2);
+    }
+
+    function sendAlertNotification() {
+        const btn = document.getElementById('send-alert-btn');
+        const statusEl = document.getElementById('send-alert-status');
+        btn.disabled = true;
+        statusEl.innerHTML = `<span class="text-muted"><span class="spinner-border spinner-border-sm"></span> ${T('Sending...')}</span>`;
+
+        fetch('/api/send-alerts', { method: 'POST', headers: { 'X-CSRFToken': getCsrfToken() } })
+            .then(response => response.json().then(data => ({ ok: response.ok, data })))
+            .then(({ ok, data }) => {
+                btn.disabled = false;
+                if (!ok) {
+                    statusEl.innerHTML = `<span class="text-danger">${data.error}</span>`;
+                    return;
+                }
+                statusEl.innerHTML = `<span class="text-success"><i class="fa-solid fa-circle-check"></i> ${T('Sent!')}</span>`;
+            })
+            .catch(error => {
+                console.error('Send alert error:', error);
+                btn.disabled = false;
+                statusEl.innerHTML = `<span class="text-danger">${T('Network error. Please try again.')}</span>`;
+            });
     }
 </script>
 {% endblock %}

@@ -97,6 +97,12 @@ LOCAL_QA = [
     }
 ]
 
+# Words too common to say what a question is about.
+STOPWORDS = {'a', 'an', 'the', 'is', 'are', 'was', 'be', 'to', 'of', 'in', 'on', 'for', 'and', 'or', 'my', 'me', 'i',
+             'it', 'this', 'that', 'what', 'which', 'how', 'why', 'when', 'do', 'does', 'can', 'should', 'with',
+             'about', 'from', 'at', 'by', 'you', 'your', 'good', 'best', 'tell', 'please'}
+
+
 def find_relevant_document(query):
     """
     Scans local agri_documents.json database to retrieve relevant government
@@ -113,15 +119,15 @@ def find_relevant_document(query):
         print(f"Error reading RAG documents: {e}")
         return None
         
-    query_words = set(re.findall(r'\w+', query.lower()))
+    query_words = set(re.findall(r'\w+', query.lower())) - STOPWORDS
     best_doc = None
     best_score = 0
-    
+
     for doc in docs:
         score = 0
-        # Direct keyword match gives heavy weight
+        # Direct keyword match gives heavy weight (whole words, so 'ph' doesn't match 'phosphorus')
         for kw in doc['keywords']:
-            if kw in query.lower():
+            if re.search(r'\b' + re.escape(kw.lower()) + r'\b', query.lower()):
                 score += 15
                 
         # Word overlap in title and content
@@ -206,7 +212,7 @@ def get_chatbot_response(user_message):
     # 4. Local Fallback - Match keywords in LOCAL_QA
     for item in LOCAL_QA:
         for pattern in item['keywords']:
-            if re.search(pattern, msg_lower):
+            if re.search(r'\b' + pattern + r'\b', msg_lower):  # whole words: 'hi' must not match 'which'
                 return item['response']
                 
     # 5. Default response when no keywords match

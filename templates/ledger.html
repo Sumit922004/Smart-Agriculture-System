@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{% block title %}Expense & Profit Ledger - AgriSmart AI{% endblock %}
+
+{% block content %}
+<div class="header-card mb-4 p-4">
+    <h1 class="h3 fw-bold text-success mb-1"><i class="fa-solid fa-book me-2"></i>Expense & Profit Ledger</h1>
+    <p class="text-muted mb-0">Log input costs and sale revenue by crop to see whether a season actually made money.</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-icon" style="background: rgba(198, 40, 40, 0.1); color: #c62828;"><i class="fa-solid fa-arrow-trend-down"></i></div>
+            <h6 class="text-muted small mb-1">Total Expenses</h6>
+            <h3 class="fw-bold text-dark mb-0">₹{{ "{:,.2f}".format(summary.total_expense) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-icon" style="background: rgba(46, 125, 50, 0.1); color: #2e7d32;"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <h6 class="text-muted small mb-1">Total Revenue</h6>
+            <h3 class="fw-bold text-dark mb-0">₹{{ "{:,.2f}".format(summary.total_revenue) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-icon" style="background: {% if summary.net_profit >= 0 %}rgba(46, 125, 50, 0.1); color: #2e7d32;{% else %}rgba(198, 40, 40, 0.1); color: #c62828;{% endif %}">
+                <i class="fa-solid {% if summary.net_profit >= 0 %}fa-sack-dollar{% else %}fa-triangle-exclamation{% endif %}"></i>
+            </div>
+            <h6 class="text-muted small mb-1">Net Profit / Loss</h6>
+            <h3 class="fw-bold mb-0" style="color: {% if summary.net_profit >= 0 %}#2e7d32{% else %}#c62828{% endif %};">
+                ₹{{ "{:,.2f}".format(summary.net_profit) }}
+            </h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Add Entry Forms -->
+    <div class="col-lg-5">
+        <div class="card prediction-form-card p-4">
+            <ul class="nav nav-pills mb-3 gap-2" id="ledgerTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="expense-tab" data-bs-toggle="pill" data-bs-target="#expense-pane" type="button">
+                        <i class="fa-solid fa-minus-circle me-1"></i> Log Expense
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="revenue-tab" data-bs-toggle="pill" data-bs-target="#revenue-pane" type="button">
+                        <i class="fa-solid fa-plus-circle me-1"></i> Log Sale
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content">
+                <!-- Expense Form -->
+                <div class="tab-pane fade show active" id="expense-pane">
+                    <form action="{{ url_for('ledger') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="entry_type" value="expense">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Date</label>
+                            <input type="date" class="form-control bg-light" name="entry_date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Category</label>
+                            <select class="form-select bg-light" name="category" required>
+                                <option value="" disabled selected>Select Category</option>
+                                {% for cat in expense_categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="expense_amount" class="form-label small fw-semibold">Amount (₹)</label>
+                            <div class="voice-input-container">
+                                <input type="number" step="any" min="0.01" class="form-control pe-5" id="expense_amount" name="amount" required>
+                                <button type="button" class="voice-btn" onclick="startVoiceInput('expense_amount')"><i class="fa-solid fa-microphone"></i></button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Crop <span class="text-muted fw-normal">— optional</span></label>
+                            <select class="form-select bg-light" name="crop">
+                                <option value="">Not crop-specific</option>
+                                {% for c in crops %}
+                                <option value="{{ c }}">{{ c.capitalize() }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Note <span class="text-muted fw-normal">— optional</span></label>
+                            <input type="text" class="form-control bg-light" name="note" placeholder="e.g. Urea, 2 bags">
+                        </div>
+                        {% if user_fields %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Field <span class="text-muted fw-normal">— optional</span></label>
+                            <select class="form-select bg-light" name="field_id">
+                                <option value="">Not linked to a field</option>
+                                {% for f in user_fields %}
+                                <option value="{{ f.id }}">{{ f.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-danger w-100 py-2.5">Log Expense <i class="fa-solid fa-plus ms-1"></i></button>
+                    </form>
+                </div>
+                <!-- Revenue Form -->
+                <div class="tab-pane fade" id="revenue-pane">
+                    <form action="{{ url_for('ledger') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="entry_type" value="revenue">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Date</label>
+                            <input type="date" class="form-control bg-light" name="entry_date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Crop</label>
+                            <select class="form-select bg-light" name="crop" required>
+                                <option value="" disabled selected>Select Crop</option>
+                                {% for c in crops %}
+                                <option value="{{ c }}">{{ c.capitalize() }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Quantity Sold (quintals) <span class="text-muted fw-normal">— optional</span></label>
+                            <input type="number" step="any" min="0" class="form-control bg-light" name="quantity">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Total Amount Received (₹)</label>
+                            <input type="number" step="any" min="0.01" class="form-control bg-light" name="amount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Note <span class="text-muted fw-normal">— optional</span></label>
+                            <input type="text" class="form-control bg-light" name="note" placeholder="e.g. Sold at local mandi">
+                        </div>
+                        {% if user_fields %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Field <span class="text-muted fw-normal">— optional</span></label>
+                            <select class="form-select bg-light" name="field_id">
+                                <option value="">Not linked to a field</option>
+                                {% for f in user_fields %}
+                                <option value="{{ f.id }}">{{ f.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-success w-100 py-2.5">Log Sale <i class="fa-solid fa-plus ms-1"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profit by Crop + Category Breakdown -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--border-radius);">
+            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-scale-balanced me-1"></i> Profit by Crop</h5>
+            {% if summary.profit_by_crop %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="text-secondary small">Crop</th>
+                            <th class="text-secondary small text-end">Expense</th>
+                            <th class="text-secondary small text-end">Revenue</th>
+                            <th class="text-secondary small text-end">Profit / Loss</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in summary.profit_by_crop %}
+                        <tr>
+                            <td class="fw-semibold text-dark">{{ row.crop }}</td>
+                            <td class="text-end text-muted">₹{{ "{:,.2f}".format(row.expense) }}</td>
+                            <td class="text-end text-muted">₹{{ "{:,.2f}".format(row.revenue) }}</td>
+                            <td class="text-end fw-bold" style="color: {% if row.profit >= 0 %}#2e7d32{% else %}#c62828{% endif %};">
+                                ₹{{ "{:,.2f}".format(row.profit) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No entries yet — log an expense or sale to see per-crop profit.</p>
+            {% endif %}
+        </div>
+
+        <div class="card border-0 shadow-sm p-4" style="border-radius: var(--border-radius);">
+            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-chart-pie me-1"></i> Expense Breakdown</h5>
+            {% if summary.expense_by_category %}
+            <div style="position: relative; height: 220px;">
+                <canvas id="expenseCategoryChart"></canvas>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No expenses logged yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- All Entries -->
+<div class="card border-0 shadow-sm p-4 mt-4" style="border-radius: var(--border-radius);">
+    <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-list me-1"></i> All Entries</h5>
+    {% if entries %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="text-secondary small">Type</th>
+                    <th class="text-secondary small">Date</th>
+                    <th class="text-secondary small">Crop</th>
+                    <th class="text-secondary small">Category</th>
+                    <th class="text-secondary small text-end">Amount</th>
+                    <th class="text-secondary small">Note</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in entries %}
+                <tr>
+                    <td>
+                        <span class="badge rounded-pill {% if e.entry_type == 'expense' %}bg-danger{% else %}bg-success{% endif %}">
+                            {{ 'Expense' if e.entry_type == 'expense' else 'Sale' }}
+                        </span>
+                    </td>
+                    <td><small class="text-muted">{{ e.entry_date }}</small></td>
+                    <td>{{ e.crop.capitalize() if e.crop else '—' }}</td>
+                    <td><small class="text-secondary">{{ e.category }}{% if e.quantity %} &middot; {{ e.quantity }}q{% endif %}</small></td>
+                    <td class="text-end fw-semibold {% if e.entry_type == 'expense' %}text-danger{% else %}text-success{% endif %}">
+                        {{ '-' if e.entry_type == 'expense' else '+' }}₹{{ "{:,.2f}".format(e.amount) }}
+                    </td>
+                    <td><small class="text-muted">{{ e.note or '' }}</small></td>
+                    <td class="text-end">
+                        <form action="{{ url_for('ledger_delete', entry_id=e.id) }}" method="POST" onsubmit="return confirm('Delete this entry?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+        <i class="fa-solid fa-folder-open fs-2 d-block mb-2 text-black-50"></i>
+        No entries yet. Log your first expense or sale above.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% if summary.expense_by_category %}
+new Chart(document.getElementById('expenseCategoryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ summary.expense_by_category.keys()|list|tojson }},
+        datasets: [{
+            data: {{ summary.expense_by_category.values()|list|tojson }},
+            backgroundColor: ['#c62828', '#ef6c00', '#f9a825', '#2e7d32', '#0288d1', '#5e35b1', '#00838f', '#6d4c41'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

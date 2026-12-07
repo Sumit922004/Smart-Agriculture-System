@@ -1,0 +1,64 @@
+{# "Why this answer?" + "Was this correct?". Set before including: why_module (page name);
+   optional why_inputs, why_mode. Reads `result` and g.prediction_id. #}
+{% set why = why_for(why_module, result, why_inputs if why_inputs is defined else none, why_mode if why_mode is defined else none) %}
+{% if why %}
+<div class="border-top mt-4 pt-3 why-feedback">
+    <details class="mb-3">
+        <summary class="fw-semibold text-success small" style="cursor: pointer;">
+            <i class="fa-solid fa-circle-question me-1"></i> Why this answer? How reliable is it?
+        </summary>
+        <div class="small mt-2 ps-1">
+            <div class="fw-semibold text-secondary">Based on</div>
+            <ul class="mb-2 ps-3">{% for b in why.based_on %}<li>{{ b }}</li>{% endfor %}</ul>
+            {% if why.tested %}
+            <div class="fw-semibold text-secondary">How it was tested</div>
+            <p class="mb-2">{{ why.tested }}</p>
+            {% endif %}
+            <div class="fw-semibold text-secondary">Limits to keep in mind</div>
+            <ul class="mb-2 ps-3">{% for l in why.limits %}<li>{{ l }}</li>{% endfor %}</ul>
+            <div class="fw-semibold text-secondary">Farmers' track record</div>
+            <p class="mb-0">{{ why.track }}</p>
+        </div>
+    </details>
+
+    {% if g.prediction_id %}
+    <div class="p-3 bg-light rounded-3" id="feedback-box" data-prediction-id="{{ g.prediction_id }}">
+        <div class="fw-semibold small mb-2"><i class="fa-solid fa-comments text-success me-1"></i> Was this correct? Your answer helps other farmers.</div>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            <button type="button" class="btn btn-sm btn-outline-success fb-verdict" data-verdict="yes"><i class="fa-solid fa-thumbs-up me-1"></i>Yes</button>
+            <button type="button" class="btn btn-sm btn-outline-warning fb-verdict" data-verdict="partly">Partly</button>
+            <button type="button" class="btn btn-sm btn-outline-danger fb-verdict" data-verdict="no"><i class="fa-solid fa-thumbs-down me-1"></i>No</button>
+        </div>
+        <input type="text" class="form-control form-control-sm mb-2" id="fb-actual" maxlength="300"
+               placeholder="Optional: {{ why.actual_prompt }}" aria-label="{{ why.actual_prompt }}">
+        <div id="fb-status" class="small text-muted">You can also come back later, after harvest or sale, from Prediction History.</div>
+    </div>
+    <script>
+    (function () {
+        const box = document.getElementById('feedback-box');
+        if (!box) return;
+        const status = document.getElementById('fb-status');
+        box.querySelectorAll('.fb-verdict').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                box.querySelectorAll('.fb-verdict').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                status.textContent = T('Saving...');
+                fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken()},
+                    body: JSON.stringify({prediction_id: parseInt(box.dataset.predictionId, 10),
+                                          verdict: btn.dataset.verdict,
+                                          actual: document.getElementById('fb-actual').value})
+                }).then(r => r.json().then(d => ({ok: r.ok, d})))
+                  .then(({ok, d}) => {
+                      status.className = 'small ' + (ok ? 'text-success' : 'text-danger');
+                      status.textContent = ok ? T('Thank you! Your answer was saved. You can change it anytime.') : (d.error || T('Could not save.'));
+                  })
+                  .catch(() => { status.className = 'small text-danger'; status.textContent = T('Could not save. Please try again.'); });
+            });
+        });
+    })();
+    </script>
+    {% endif %}
+</div>
+{% endif %}

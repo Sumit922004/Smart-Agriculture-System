@@ -1,32 +1,129 @@
 [
-    {
-        "title": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
-        "content": "PM-KISAN is a central sector government scheme that provides financial support to all landholding farmer families across the country. Under this scheme, an income support of Rs. 6,000 per year is provided in three equal installments of Rs. 2,000 each, directly into the bank accounts of the farmers. It helps farmers purchase agricultural inputs like seeds, fertilizers, and equipment.",
-        "keywords": ["pmkisan", "pm-kisan", "pm kisan", "subsidy", "financial support", "money", "scheme", "government assistance", "6000", "instalment"]
-    },
-    {
-        "title": "PM-KUSUM (Pradhan Mantri Kisan Urja Suraksha evam Utthaan Mahabhiyan)",
-        "content": "PM-KUSUM is a government scheme aimed at providing clean energy to farmers. It offers up to 60% subsidy for installing standalone solar agriculture pumps. The cost is shared between the Central Government (30%), State Government (30%), and the farmer (40%, with bank loans covering up to 30%). It helps farmers reduce electricity bills and irrigate crops during daylight hours.",
-        "keywords": ["kusum", "solar pump", "solar", "pump subsidy", "clean energy", "electricity", "irrigation pump", "60%"]
-    },
-    {
-        "title": "Pradhan Mantri Fasal Bima Yojana (PMFBY) - Crop Insurance",
-        "content": "PMFBY is the national crop insurance scheme providing financial protection against crop loss due to non-preventable natural risks like drought, flood, pests, and landslides. Farmers pay a very low premium: 2% of sum insured for Kharif crops, 1.5% for Rabi crops, and 5% for commercial/horticultural crops. The remaining premium is shared equally by the central and state governments.",
-        "keywords": ["insurance", "crop insurance", "bima", "fasal bima", "loss", "compensation", "natural disaster", "drought", "flood", "premium"]
-    },
-    {
-        "title": "Per Drop More Crop (Micro-Irrigation Scheme)",
-        "content": "Per Drop More Crop is a key program under PMKSY focusing on water-use efficiency through micro-irrigation technologies like drip and sprinkler irrigation systems. The government provides financial assistance/subsidies ranging from 45% to 55% of the system cost to small and marginal farmers to adopt drip irrigation, which reduces water waste and increases crop yields.",
-        "keywords": ["drip", "sprinkler", "drip irrigation", "water subsidy", "micro-irrigation", "irrigation system", "water saving", "efficiency"]
-    },
-    {
-        "title": "Soil Health Card Scheme",
-        "content": "The Soil Health Card Scheme is a government program where soil samples are collected and tested in labs for NPK, sulfur, zinc, iron, copper, manganese, boron, pH, electrical conductivity, and organic carbon. Farmers are issued a Soil Health Card once every 2 years, containing recommendations for corrective fertilizers and soil amendments to restore soil balance and maximize crop output.",
-        "keywords": ["soil health card", "shc", "soil test", "testing lab", "macro nutrients", "micro nutrients", "fertilizer recommendations"]
-    },
-    {
-        "title": "Paramparagat Krishi Vikas Yojana (PKVY) - Organic Farming",
-        "content": "PKVY promotes organic farming through a cluster-based approach. Farmers forming clusters of 50 acres are provided financial assistance of Rs. 50,000 per hectare over 3 years. Of this, 62% (Rs. 31,000) is given directly as incentives for organic inputs like bio-fertilizers, vermicompost, and organic seeds. It helps restore soil organic matter and command premium prices in organic markets.",
-        "keywords": ["organic farming", "organic subsidy", "vermicompost", "bio-fertilizer", "pkvy", "composting", "cluster"]
-    }
+  {
+    "title": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+    "content": "What you get: ₹6,000 a year, paid in three instalments of ₹2,000 straight to your bank account.\n\nWho can apply: Farmer families (husband, wife, minor children) with farmland in their name. Not for: institutional landholders; current/former constitutional post holders, ministers, MPs, MLAs, mayors, district panchayat chairpersons; serving or retired government employees (except Group D / MTS); pensioners with ₹10,000+ a month; people who paid income tax last year; practising doctors, engineers, lawyers, CAs, architects.\n\nHow to apply: Register on the PM-KISAN website (\"New Farmer Registration\") or the PM-KISAN app, or at a Common Service Centre (CSC). eKYC is compulsory (OTP, biometric at CSC, or face authentication in the app). Check your instalments any time with \"Know Your Status\".\n\nDocuments: Aadhaar, Bank account linked to Aadhaar, Land record.\n\nPayments are on hold for some cases under verification, e.g. land bought after 1 Feb 2019, or two members of one family receiving it.\n\nContact: Helpdesk query form and Kisan eMitra chatbot on the website. Official website: https://pmkisan.gov.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "pmkisan",
+      "pm-kisan",
+      "pm kisan",
+      "kisan samman",
+      "income support",
+      "6000",
+      "instalment",
+      "installment"
+    ]
+  },
+  {
+    "title": "PMFBY (Pradhan Mantri Fasal Bima Yojana): crop insurance",
+    "content": "What you get: Pays for crop loss from drought, dry spells, flood, storms, hail, landslide, fire, lightning, pests and diseases. Also covers sowing prevented by bad weather, local losses like hail on your field, and loss within 14 days after harvest while the crop dries in the field (cyclone or unseasonal rain). You pay at most 2% of the sum insured for kharif food grains and oilseeds, 1.5% for rabi, and 5% for commercial and horticultural crops. The government pays the rest.\n\nWho can apply: All farmers growing a notified crop in a notified area, including tenants and sharecroppers. Not covered: damage by animals, theft, war, riots.\n\nHow to apply: Enrol through your bank, a Common Service Centre, an insurance agent, or yourself on the PMFBY website before your state's last date for the season. Report crop loss quickly: call 14447 (Krishi Rakshak helpline) or use the Crop Insurance app.\n\nDocuments: Aadhaar, Bank account, Land record or tenancy/sowing certificate, Sowing details.\n\nUse the premium calculator on the PMFBY website, or the Crop Insurance page in this app.\n\nContact: Helpline 14447 · WhatsApp 7065514447. Official website: https://pmfby.gov.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "insurance",
+      "crop insurance",
+      "bima",
+      "fasal bima",
+      "pmfby",
+      "compensation",
+      "crop loss",
+      "premium"
+    ]
+  },
+  {
+    "title": "Kisan Credit Card (KCC)",
+    "content": "What you get: Crop loans and farm credit from a bank in one card, for seeds, fertilizer, post-harvest costs, household needs and farm equipment. With the government's interest support and on-time repayment, short-term crop loans cost about 4% a year.\n\nWho can apply: Owner farmers (single or joint), tenant farmers, oral lessees and sharecroppers. Self Help Groups or Joint Liability Groups of farmers.\n\nHow to apply: Apply at your bank branch or on your bank's website (\"Kisan Credit Card\"). The bank replies in a few working days. PM-KISAN farmers can also download a simple KCC form from the PM-KISAN website.\n\nDocuments: Filled form and 2 photos, ID and address proof (Aadhaar, voter ID, etc.), Land record certified by revenue authorities, Crops grown and area, Security documents for larger loan limits, as the bank asks.\n\nContact: Your bank branch. Official website: https://www.myscheme.gov.in/schemes/kcc (checked 29 Oct 2026).",
+    "keywords": [
+      "kcc",
+      "kisan credit card",
+      "credit card",
+      "crop loan",
+      "loan",
+      "interest"
+    ]
+  },
+  {
+    "title": "PM Kisan Maandhan Yojana (PM-KMY): farmer pension",
+    "content": "What you get: A pension of at least ₹3,000 a month from age 60. The government adds the same amount as you contribute each month. If you die, your spouse gets 50% as family pension. You can exit early and get your contributions back with interest.\n\nWho can apply: Small and marginal farmers with up to 2 hectares in the land records (name in records as on 1 Aug 2019), aged 18 to 40 when joining. Not for members of NPS, ESIC or EPFO, those in PM-SYM or PM Vyapari Maandhan, or the higher-income groups excluded from PM-KISAN.\n\nHow to apply: Visit your nearest Common Service Centre (CSC). Pay the first contribution in cash there; after that it is paid monthly from your bank account. The monthly amount is worked out from your age when you join.\n\nDocuments: Aadhaar, Savings bank account (or PM-KISAN account) with IFSC.\n\nContact: Nearest Common Service Centre. Official website: https://www.myscheme.gov.in/schemes/pmkmdy (checked 29 Oct 2026).",
+    "keywords": [
+      "pension",
+      "maandhan",
+      "maan dhan",
+      "pm-kmy",
+      "old age"
+    ]
+  },
+  {
+    "title": "Per Drop More Crop (drip & sprinkler subsidy)",
+    "content": "What you get: Subsidy for drip or sprinkler irrigation: 55% of the cost for small and marginal farmers (up to 2 hectares), 45% for other farmers. Up to 5 hectares per farmer, paid by Direct Benefit Transfer to your bank account. Also support for farm ponds, water harvesting and water lifting when linked to micro-irrigation.\n\nWho can apply: All farmers. Only BIS-marked systems qualify.\n\nHow to apply: Contact your Block or District Agriculture Office (through your Gram Panchayat) or call the Kisan Call Centre, 1800-180-1551. Collect and submit the application form; install with an approved company or yourself.\n\nDocuments: Aadhaar, Bank account, Land record.\n\nSince 2022-23 it runs as part of PM-RKVY.\n\nContact: Kisan Call Centre 1800-180-1551 · Block/District Agriculture Office. Official website: https://pdmc.da.gov.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "drip",
+      "sprinkler",
+      "micro irrigation",
+      "micro-irrigation",
+      "per drop more crop",
+      "irrigation subsidy"
+    ]
+  },
+  {
+    "title": "PM-KUSUM (solar pumps for farmers)",
+    "content": "What you get: Central subsidy of up to 30% (50% in some states/areas) of the cost of a standalone solar pump, or to solarise your existing grid-connected pump. Farmers can also put up a solar power plant of up to 2 MW on barren or fallow land and sell the electricity to the local power company.\n\nWho can apply: Farmers, through the department your state has named for the scheme.\n\nHow to apply: Apply only through your state's official agency (agriculture, energy or renewable energy department). Beware of fake PM-KUSUM websites that ask for registration fees: the ministry has named several.\n\nDocuments: Aadhaar, Bank account, Land record, Details of your existing pump (for solarisation).\n\nContact: Toll-free 1800-180-3333 (MNRE). Official website: https://pmkusum.mnre.gov.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "kusum",
+      "solar pump",
+      "solar",
+      "pump subsidy"
+    ]
+  },
+  {
+    "title": "Soil Health Card",
+    "content": "What you get: A free or low-cost test of your soil, with fertilizer and soil-correction advice for your field, so you buy only what the soil needs.\n\nWho can apply: All farmers.\n\nHow to apply: Ask your District or Block Agriculture Officer for a soil test and card. An agent collects the sample from your field. Then use the Fertilizer Guide in this app with your card's N, P, K and pH values.\n\nDocuments: Aadhaar, Land details.\n\nContact: District / Block Agriculture Officer. Official website: https://soilhealth.dac.gov.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "soil health card",
+      "shc",
+      "soil test",
+      "soil testing"
+    ]
+  },
+  {
+    "title": "e-NAM (National Agriculture Market)",
+    "content": "What you get: Sell in e-NAM mandis online to more buyers, with transparent bidding and live prices of nearby mandis. Payment straight to your bank account (RTGS, NEFT, UPI); some states allow part in cash.\n\nWho can apply: Any farmer selling produce in an e-NAM mandi. Registration is free.\n\nHow to apply: Register on the e-NAM website or app (type \"Farmer\", choose your mandi), or at the mandi gate entry. The mandi (APMC) approves you and sends your permanent login.\n\nDocuments: Name, address, mobile number, Bank passbook or cancelled cheque, Any government ID.\n\nContact: Toll-free 1800-270-0224. Official website: https://enam.gov.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "enam",
+      "e-nam",
+      "online mandi",
+      "national agriculture market"
+    ]
+  },
+  {
+    "title": "Agriculture Infrastructure Fund (AIF)",
+    "content": "What you get: 3% a year interest subsidy on bank loans up to ₹2 crore per project, for up to 7 years. Credit guarantee (CGTMSE) on loans up to ₹2 crore, with the fee paid by the government.\n\nWho can apply: Individual farmers, FPOs, cooperatives, agri-entrepreneurs and others, for projects like warehouses, cold storage, sorting/grading, ripening chambers, primary processing, custom hiring centres or polyhouses. Tractors are not covered for individuals.\n\nHow to apply: Apply on the AIF portal and through your bank. The scheme runs until 2032-33.\n\nDocuments: Project report, KYC documents, Land/lease papers for the project site.\n\nContact: AIF portal and your bank. Official website: https://agriinfra.dac.gov.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "agriculture infrastructure fund",
+      "aif",
+      "warehouse",
+      "cold storage",
+      "storage loan"
+    ]
+  },
+  {
+    "title": "Farm machinery subsidy (SMAM)",
+    "content": "What you get: Subsidy on farm machinery and implements, or to set up a Custom Hiring Centre. Centre and state share the cost. Subsidy rates depend on the machine and your category; check them in the official subsidy calculator before buying.\n\nWho can apply: Farmers registered on the DBT agriculture machinery portal with Aadhaar e-KYC; states set yearly quotas.\n\nHow to apply: Register and apply on the official portal for one implement; choose a dealer; the dealer uploads the bill. Apply afresh each year: last year's waiting list is not carried forward.\n\nDocuments: Aadhaar (e-KYC), Bank account, Land record.\n\nContact: support-agrimech@gov.in. Official website: https://agrimachinery.nic.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "machinery",
+      "tractor subsidy",
+      "farm machinery",
+      "smam",
+      "implement",
+      "custom hiring"
+    ]
+  },
+  {
+    "title": "Paramparagat Krishi Vikas Yojana (PKVY): organic farming",
+    "content": "What you get: Support to switch to organic farming in a farmer group (cluster), with low-cost PGS-India organic certification and market linkages.\n\nWho can apply: Farmers with up to 2 hectares, joining through a cluster or group.\n\nHow to apply: Contact your state's regional council for organic farming (through the District Agriculture Office); clusters are included in the state's yearly plan.\n\nDocuments: Aadhaar, Land record, Bank account.\n\nThe amount per hectare is set in the scheme guidelines; ask the agriculture office for the current figure.\n\nContact: District Agriculture Office. Official website: https://pgsindia-ncof.gov.in/ (checked 29 Oct 2026).",
+    "keywords": [
+      "organic",
+      "organic farming",
+      "pkvy",
+      "paramparagat",
+      "pgs"
+    ]
+  }
 ]
